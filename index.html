@@ -198,6 +198,7 @@
       </a>
       <div class="hidden md:flex items-center gap-8 text-sm font-body text-zinc-400">
         <a href="#features" class="hover:text-white transition-colors">特性</a>
+        <a href="#automation" class="hover:text-white transition-colors">自动化</a>
         <a href="#showcase" class="hover:text-white transition-colors">展示</a>
         <a href="#start" class="hover:text-white transition-colors">开始使用</a>
         <a href="https://www.remotion.dev/docs" target="_blank" class="hover:text-white transition-colors">文档</a>
@@ -218,7 +219,7 @@
         <div class="animate-fade-up">
           <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent/10 text-accent text-xs font-medium tracking-wide border border-accent/20 mb-8">
             <span class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse"></span>
-            用 React 创建视频的框架
+            用 React 制作视频的框架
           </span>
         </div>
         <h1 class="font-display text-5xl md:text-6xl lg:text-7xl font-bold tracking-tighter leading-[0.95] text-white mb-6 animate-fade-up delay-100">
@@ -226,7 +227,7 @@
           <span class="bg-gradient-to-r from-accent to-accent-warm bg-clip-text text-transparent">创建视频</span>
         </h1>
         <p class="text-lg md:text-xl text-zinc-400 leading-relaxed max-w-[50ch] mb-10 animate-fade-up delay-200">
-          Remotion 让你使用 React 组件、Web 技术和编程的力量，以前所未有的方式制作动态视频内容。
+          用智能体把想法变成视频，像普通编辑器一样交互式编辑，或者干脆以代码编程掌控每一帧 —— 都由 React 驱动。
         </p>
         <div class="flex flex-wrap gap-4 animate-fade-up delay-300">
           <a href="#start" class="btn-glow inline-flex items-center gap-2 px-7 py-3.5 bg-accent text-white font-medium rounded-xl text-sm tracking-wide transition-all hover:brightness-110 active:scale-[0.98]">
@@ -355,6 +356,62 @@
           <h3 class="font-display text-xl font-semibold text-white mb-3 tracking-tight">React 生态</h3>
           <p class="text-zinc-400 leading-relaxed text-sm">
             可重用组件、强大的组合模式、快速刷新和丰富的 NPM 包生态系统，让视频制作如虎添翼。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Automation -->
+  <section id="automation" class="py-32 border-t border-white/5">
+    <div class="max-w-[1400px] mx-auto px-6">
+      <div class="max-w-2xl mb-20">
+        <span class="text-accent-warm text-xs font-medium tracking-widest uppercase mb-4 block">视频自动化</span>
+        <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tighter text-white mb-6">
+          让视频生产自动运转
+        </h2>
+        <p class="text-zinc-400 text-lg leading-relaxed">
+          从设计素材到批量渲染，Remotion 可以嵌入你的整个视频工作流。
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <!-- Automation 1 -->
+        <div class="feature-card bg-card rounded-2xl p-8 group">
+          <div class="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mb-6 group-hover:bg-accent/20 transition-colors">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0b84f3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+          </div>
+          <h3 class="font-display text-xl font-semibold text-white mb-3 tracking-tight">设计系统</h3>
+          <p class="text-zinc-400 leading-relaxed text-sm">
+            为你的组织创建一套可复用的动画素材库，让品牌视觉在每一个视频中保持一致。
+          </p>
+        </div>
+
+        <!-- Automation 2 -->
+        <div class="feature-card bg-card rounded-2xl p-8 group">
+          <div class="w-12 h-12 rounded-xl bg-accent-warm/10 flex items-center justify-center mb-6 group-hover:bg-accent-warm/20 transition-colors">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8714a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h4"/><path d="M6 14h7"/><circle cx="18" cy="12" r="1.5"/>
+            </svg>
+          </div>
+          <h3 class="font-display text-xl font-semibold text-white mb-3 tracking-tight">批量渲染</h3>
+          <p class="text-zinc-400 leading-relaxed text-sm">
+            在你自己的基础设施上渲染数以百万计的视频，按需扩展，无需依赖第三方服务。
+          </p>
+        </div>
+
+        <!-- Automation 3 -->
+        <div class="feature-card bg-card rounded-2xl p-8 group">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center mb-6 group-hover:bg-emerald-500/20 transition-colors">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20"/><circle cx="5" cy="6.5" r=".5"/><circle cx="8" cy="6.5" r=".5"/>
+            </svg>
+          </div>
+          <h3 class="font-display text-xl font-semibold text-white mb-3 tracking-tight">应用程序</h3>
+          <p class="text-zinc-400 leading-relaxed text-sm">
+            发布一个简单的小工具，或者打造一整套复杂的视频编辑器，都基于同一套 API。
           </p>
         </div>
       </div>

@@ -1,42 +1,30 @@
 <p align="center">
-  <a href="https://github.com/remotion-dev/logo">
+  <a href="https://www.remotion.dev/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
+      <source media="(prefers-color-scheme: dark)" type="image/avif" srcset="https://remotion.media/homepage/readme-hero-dark-8e3738026d0c.avif">
+      <source media="(prefers-color-scheme: dark)" type="image/webp" srcset="https://remotion.media/homepage/readme-hero-dark-29b3646a987b.webp">
+      <source type="image/avif" srcset="https://remotion.media/homepage/readme-hero-light-d5565fc15159.avif">
+      <img alt="Remotion —— Studio、Codex 与 VS Code 协同工作" src="https://remotion.media/homepage/readme-hero-light-f7ec8ed9562c.webp" width="100%">
     </picture>
   </a>
 </p>
 
-[![Discord Shield](https://img.shields.io/discord/809501355504959528?color=000000&label=Discord&logo=fdgssdf)](https://remotion.dev/discord)
-[![NPM Version](https://img.shields.io/npm/v/remotion.svg?style=flat&color=black)](https://www.npmjs.org/package/remotion)
-[![NPM Downloads](https://img.shields.io/npm/dm/remotion.svg?style=flat&color=black&label=Downloads)](https://npmcharts.com/compare/remotion?minimal=true)
-<a href="https://twitter.com/remotion"><img src="https://img.shields.io/twitter/follow/remotion?label=Twitter&color=black" alt="Twitter"></a>
+<p align="center">
+  <a href="https://remotion.dev/discord"><img alt="Discord Shield" src="https://img.shields.io/discord/809501355504959528?color=000000&amp;label=Discord&amp;logo=fdgssdf"></a>
+  <a href="https://www.npmjs.org/package/remotion"><img alt="NPM Version" src="https://img.shields.io/npm/v/remotion.svg?style=flat&amp;color=black"></a>
+  <a href="https://npmcharts.com/compare/remotion?minimal=true"><img alt="NPM Downloads" src="https://img.shields.io/npm/dm/remotion.svg?style=flat&amp;color=black&amp;label=Downloads"></a>
+  <a href="https://twitter.com/remotion"><img alt="Twitter" src="https://img.shields.io/twitter/follow/remotion?label=Twitter&amp;color=black"></a>
+</p>
 
-Remotion 是一个用于**使用 React 以编程方式创建视频**的框架。
+- **用智能体制作视频**：借助你的 AI 智能体，把想法变成视频。
+- **交互式制作视频**：像使用普通视频编辑器一样进行编辑和动画制作。
+- **以编程方式制作视频**：利用 Web 技术，让视频成为你自己的代码。
 
-## 为什么在 React 中创建视频？
+## 视频自动化
 
-- **利用 Web 技术**：使用所有 CSS、Canvas、SVG、WebGL 等。
-- **利用编程**：使用变量、函数、API、数学和算法来创建新效果
-- **利用 React**：可重用组件、强大的组合、快速刷新、包生态系统
-
-## 使用 Remotion 创建
-
-<table>
-<tr>
-<td align="center">
-<img style="width: 290px" src="https://pub-646d808d9cb240cea53bedc76dd3cd0c.r2.dev/fireship-quick.gif" />
-<p>"这个视频是用代码制作的" <em>- Fireship</em> <a href="https://youtu.be/deg8bOoziaE">观看</a> • <a href="https://github.com/wcandillon/remotion-fireship">源代码</a></p>
-</td>
-<td align="center">
-<img style="width: 240px" src="https://pub-646d808d9cb240cea53bedc76dd3cd0c.r2.dev/unwrapped-2023.gif" />
-<p>GitHub Unwrapped - 个性化年度回顾 <a href="https://www.githubunwrapped.com">试用</a> • <a href="https://github.com/remotion-dev/github-unwrapped">源代码</a></p>
-</td>
-<td align="center">
-<em>在 <a href="https://remotion.dev/showcase">Remotion 展示</a> 中查看更多！</em>
-</td>
-</tr>
-</table>
+- **设计系统**：为你的组织创建动画素材库。
+- **批量渲染**：在自有基础设施上渲染数以百万计的视频。
+- **应用程序**：发布简单的工具，或复杂的视频编辑器。
 
 ## 开始使用
 
@@ -47,6 +35,53 @@ npx create-video@latest
 ```
 
 即可开始。否则，请阅读文档中的[安装页面](https://www.remotion.dev/docs/)。
+
+## 探索 Remotion
+
+Remotion 拥有超过 1,200 页的详尽文档。
+
+- 快速上手
+  - [安装](https://remotion.dev/docs)
+  - [你的第一个视频](https://remotion.dev/docs/your-first-video)
+  - [Agent Skills](https://www.remotion.dev/docs/agents/skills)
+  - [模板](https://remotion.dev/templates)
+- 制作视频
+  - [元素](https://remotion.dev/elements)
+  - [特效](https://remotion.dev/effects)
+  - [转场](https://remotion.dev/transitions)
+  - [音效](https://remotion.dev/docs/sfx)
+  - [字幕](https://remotion.dev/docs/captions)
+  - [字体](https://remotion.dev/docs/fonts)
+  - [调色](https://remotion.dev/docs/color-correction)
+  - [形状](https://remotion.dev/docs/shapes)
+- 渲染
+  - [Node.js API](https://www.remotion.dev/docs/ssr)
+  - [Lambda](https://www.remotion.dev/docs/lambda)
+  - [Vercel](https://www.remotion.dev/docs/vercel-sandbox)
+  - [客户端渲染](https://www.remotion.dev/docs/client-side-rendering/)
+  - [方案对比](https://remotion.dev/docs/compare-ssr)
+- 构建应用
+  - [SDK](https://remotion.dev/docs/sdk)（即将推出）
+  - [Player](https://remotion.dev/docs/player)
+  - [编辑器模板](https://remotion.dev/editor-starter)
+  - [Mediabunny](https://remotion.dev/docs/mediabunny)
+- 社区
+  - [Discord](https://remotion.dev/discord)
+  - [专家](https://remotion.dev/experts)
+  - [资源](https://remotion.dev/resources)
+  - [参与贡献](https://remotion.dev/contributing)
+  - 在 [X](https://x.com/remotion)、[YouTube](https://youtube.com/@remotion_dev)、[Instagram](https://instagram.com/remotion)、[LinkedIn](https://linkedin.com/company/remotion) 上关注我们
+- 商业
+  - [许可证](https://remotion.dev/license)
+  - [商店](https://www.remotion.dev/store)
+  - [关于 Remotion](https://remotion.dev/about)
+  - [展示](https://remotion.dev/showcase)
+- 帮助
+  - [支持](https://remotion.dev/support)
+  - [Discord](https://remotion.dev/discord)
+  - [搜索](https://remotion.dev/search)
+  - [问 AI](https://remotion.dev/ai)
+  - [GitHub Issues](https://github.com/remotion-dev/remotion/issues)
 
 ## 文档
 
