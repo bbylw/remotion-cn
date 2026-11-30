@@ -1,0 +1,103 @@
+import { ArrowRightIcon, ExternalIcon, GitHubIcon } from "./Icons";
+import { Reveal } from "./Reveal";
+
+const projects = [
+  {
+    image: "https://pub-646d808d9cb240cea53bedc76dd3cd0c.r2.dev/fireship-quick.gif",
+    alt: "Fireship 用 Remotion 制作的视频",
+    title: "“这个视频是用代码制作的”",
+    subtitle: "Fireship · 百万订阅技术频道",
+    actions: [
+      { label: "观看视频", href: "https://youtu.be/deg8bOoziaE", icon: "play" as const },
+      {
+        label: "源代码",
+        href: "https://github.com/wcandillon/remotion-fireship",
+        icon: "github" as const,
+      },
+    ],
+  },
+  {
+    image: "https://pub-646d808d9cb240cea53bedc76dd3cd0c.r2.dev/unwrapped-2023.gif",
+    alt: "GitHub Unwrapped 个性化年度回顾",
+    title: "GitHub Unwrapped",
+    subtitle: "为每一位开发者生成的年度回顾",
+    actions: [
+      { label: "在线试用", href: "https://www.githubunwrapped.com", icon: "external" as const },
+      {
+        label: "源代码",
+        href: "https://github.com/remotion-dev/github-unwrapped",
+        icon: "github" as const,
+      },
+    ],
+  },
+];
+
+export function Showcase() {
+  return (
+    <section className="section" id="showcase">
+      <div className="container">
+        <Reveal>
+          <div className="section-head">
+            <span className="eyebrow">案例</span>
+            <h2 className="section-title">用 Remotion 做出来的东西</h2>
+            <p className="section-lead">从个人项目到知名科技频道，代码生成的视频已经上线。</p>
+          </div>
+        </Reveal>
+
+        <div className="showcase-grid">
+          {projects.map((project, index) => (
+            <Reveal key={project.title} delay={index * 100}>
+              <article className="show-card">
+                <div className="show-media">
+                  <img src={project.image} alt={project.alt} loading="lazy" />
+                </div>
+                <div className="show-body">
+                  <h3 className="show-title">{project.title}</h3>
+                  <p className="show-sub">{project.subtitle}</p>
+                  <div className="show-links">
+                    {project.actions.map((action) => (
+                      <a
+                        key={action.href}
+                        href={action.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="show-link"
+                      >
+                        {action.icon === "github" ? <GitHubIcon size={14} /> : null}
+                        {action.icon === "play" ? (
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path d="M7 4.5v15l13-7.5z" />
+                          </svg>
+                        ) : null}
+                        {action.icon === "external" ? <ExternalIcon size={14} /> : null}
+                        {action.label}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal delay={120}>
+          <a
+            href="https://remotion.dev/showcase"
+            target="_blank"
+            rel="noreferrer"
+            className="show-more"
+          >
+            在 Remotion 展示中查看更多
+            <ArrowRightIcon size={15} />
+          </a>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
