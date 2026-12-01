@@ -261,19 +261,6 @@ button {
   box-shadow: 0 6px 18px -8px rgba(60, 110, 255, 0.9);
 }
 
-.brand-badge {
-  font-family: var(--body);
-  font-size: 0.625rem;
-  font-weight: 500;
-  line-height: 1;
-  padding: 4px 6px;
-  border-radius: 6px;
-  color: #b9c8ff;
-  background: rgba(91, 140, 255, 0.14);
-  border: 1px solid rgba(91, 140, 255, 0.24);
-  letter-spacing: 0.08em;
-}
-
 .nav-links {
   display: none;
   align-items: center;

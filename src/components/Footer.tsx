@@ -50,7 +50,7 @@ export function Footer() {
               用 React 制作视频的框架。视频即代码：可复用、可自动化、可 review。
             </p>
             <p className="footer-source">
-              本站为中文汉化，内容跟随{" "}
+              本站内容跟随{" "}
               <a href="https://github.com/remotion-dev/remotion" target="_blank" rel="noreferrer">
                 remotion-dev/remotion
               </a>{" "}
@@ -77,7 +77,7 @@ export function Footer() {
         <div className="footer-bottom">
           <div className="footer-meta">
             <p className="footer-note">Remotion 采用特殊许可证，部分商业场景需要购买公司许可。</p>
-            <p className="footer-copy">© 2026 Remotion 中文站</p>
+            <p className="footer-copy">© 2026 Remotion</p>
           </div>
           <a href="#top" className="back-top">
             回到顶部

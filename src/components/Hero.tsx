@@ -77,7 +77,7 @@ export function Hero() {
         <div className="hero-copy">
           <span className="pill">
             <span className="pill-dot" aria-hidden="true" />
-            中文文档 · 已同步上游 README
+            已同步上游 README
           </span>
 
           <h1>
