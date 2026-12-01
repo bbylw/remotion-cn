@@ -41,6 +41,7 @@ const tabs: { key: TabKey; label: string; file: string }[] = [
 export function Hero() {
   const [tab, setTab] = useState<TabKey>("component");
   const active = tabs.find((item) => item.key === tab) ?? tabs[0];
+  const lines = snippets[tab].split("\n");
 
   return (
     <section className="hero" id="top">
@@ -123,12 +124,30 @@ export function Hero() {
                 ))}
               </div>
             </div>
-            <pre className="code">
-              <code dangerouslySetInnerHTML={{ __html: highlight(snippets[tab]) }} />
+            <pre
+              className={`code ${tab === "agent" ? "is-prose" : ""}`}
+              aria-label={`${active.label}示例`}
+            >
+              {lines.map((line, index) => (
+                <div className="code-line" key={`${tab}-${index}`}>
+                  <span className="code-no" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <span
+                    className="code-text"
+                    dangerouslySetInnerHTML={{
+                      __html: line.length > 0 ? highlight(line) : "&#8203;",
+                    }}
+                  />
+                </div>
+              ))}
             </pre>
             <div className="window-foot">
               <span>{active.file}</span>
-              <span className="window-meta">Remotion Studio 实时预览</span>
+              <div className="window-actions">
+                <span className="window-meta">Remotion Studio 实时预览</span>
+                <CopyButton value={snippets[tab]} />
+              </div>
             </div>
           </div>
         </Reveal>

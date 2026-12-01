@@ -10,8 +10,11 @@ import { Ways } from "./components/Ways";
 export function App() {
   return (
     <div className="site">
+      <a className="skip-link" href="#main">
+        跳到主要内容
+      </a>
       <Nav />
-      <main>
+      <main id="main">
         <Hero />
         <Ways />
         <Automation />

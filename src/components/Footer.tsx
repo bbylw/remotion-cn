@@ -1,3 +1,5 @@
+import { ArrowRightIcon } from "./Icons";
+
 const columns = [
   {
     title: "资源",
@@ -73,8 +75,14 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <p className="footer-note">Remotion 采用特殊许可证，部分商业场景需要购买公司许可。</p>
-          <p className="footer-copy">© 2026 Remotion 中文站</p>
+          <div className="footer-meta">
+            <p className="footer-note">Remotion 采用特殊许可证，部分商业场景需要购买公司许可。</p>
+            <p className="footer-copy">© 2026 Remotion 中文站</p>
+          </div>
+          <a href="#top" className="back-top">
+            回到顶部
+            <ArrowRightIcon size={14} />
+          </a>
         </div>
       </div>
     </footer>

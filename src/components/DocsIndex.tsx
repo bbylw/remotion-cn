@@ -77,7 +77,10 @@ export function DocsIndex() {
           {groups.map((group, index) => (
             <Reveal key={group.title} delay={index * 60}>
               <div className="docs-card">
-                <h3 className="docs-card-title">{group.title}</h3>
+                <h3 className="docs-card-title">
+                  <span>{group.title}</span>
+                  <span className="docs-count">{String(group.links.length).padStart(2, "0")}</span>
+                </h3>
                 <ul className="docs-list">
                   {group.links.map((link) => (
                     <li key={link.href}>

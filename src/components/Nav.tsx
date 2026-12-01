@@ -11,13 +11,41 @@ const links = [
 export function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState("");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 10);
+
+      let current = "";
+      for (const link of links) {
+        const section = document.getElementById(link.href.slice(1));
+        if (section && section.getBoundingClientRect().top <= 160) {
+          current = link.href;
+        }
+      }
+      setActive(current);
+    };
+
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   return (
     <header className={`nav ${scrolled ? "is-scrolled" : ""}`}>
@@ -42,7 +70,12 @@ export function Nav() {
 
         <nav className="nav-links" aria-label="主导航">
           {links.map((link) => (
-            <a key={link.href} href={link.href} className="nav-link">
+            <a
+              key={link.href}
+              href={link.href}
+              className={`nav-link ${active === link.href ? "is-active" : ""}`}
+              aria-current={active === link.href ? "true" : undefined}
+            >
               {link.label}
             </a>
           ))}
@@ -66,6 +99,7 @@ export function Nav() {
             className="nav-toggle"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
+            aria-controls="mobile-menu"
             aria-label={open ? "关闭菜单" : "打开菜单"}
           >
             {open ? <CloseIcon /> : <MenuIcon />}
@@ -74,7 +108,7 @@ export function Nav() {
       </div>
 
       {open ? (
-        <div className="mobile-menu">
+        <div className="mobile-menu" id="mobile-menu">
           {links.map((link) => (
             <a
               key={link.href}
