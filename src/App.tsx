@@ -14,7 +14,7 @@ export function App() {
         跳到主要内容
       </a>
       <Nav />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <Hero />
         <Ways />
         <Automation />

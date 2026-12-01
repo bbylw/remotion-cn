@@ -34,14 +34,21 @@ export function CopyButton({ value, label = "复制", className = "" }: CopyButt
   };
 
   return (
-    <button
-      type="button"
-      onClick={copy}
-      className={`copy-btn ${className}`}
-      aria-label={copied ? "已复制" : "复制到剪贴板"}
-    >
-      {copied ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
-      <span>{copied ? "已复制" : label}</span>
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={copy}
+        className={`copy-btn ${className}`}
+        aria-label={copied ? "已复制" : "复制到剪贴板"}
+      >
+        {copied ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
+        <span>{copied ? "已复制" : label}</span>
+      </button>
+      {/* The visible label flips on the focused button, which screen readers do
+          not reliably re-announce; a live region does. */}
+      <span className="sr-only" role="status" aria-live="polite">
+        {copied ? "已复制到剪贴板" : ""}
+      </span>
+    </>
   );
 }

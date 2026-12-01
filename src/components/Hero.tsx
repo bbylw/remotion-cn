@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { highlight } from "../lib/highlight";
 import { CopyButton } from "./CopyButton";
 import { ArrowRightIcon } from "./Icons";
@@ -40,8 +40,35 @@ const tabs: { key: TabKey; label: string; file: string }[] = [
 
 export function Hero() {
   const [tab, setTab] = useState<TabKey>("component");
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const active = tabs.find((item) => item.key === tab) ?? tabs[0];
-  const lines = snippets[tab].split("\n");
+
+  // Selection follows focus: arrows, Home and End both move focus and select.
+  const onTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const index = tabs.findIndex((item) => item.key === tab);
+    let next = index;
+
+    switch (event.key) {
+      case "ArrowRight":
+        next = (index + 1) % tabs.length;
+        break;
+      case "ArrowLeft":
+        next = (index - 1 + tabs.length) % tabs.length;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = tabs.length - 1;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    setTab(tabs[next].key);
+    tabRefs.current[next]?.focus();
+  };
 
   return (
     <section className="hero" id="top">
@@ -106,16 +133,27 @@ export function Hero() {
         <Reveal className="hero-stage" delay={120}>
           <div className="window">
             <div className="window-bar">
-              <span className="dot dot-red" />
-              <span className="dot dot-amber" />
-              <span className="dot dot-green" />
-              <div className="window-tabs" role="tablist" aria-label="代码示例">
-                {tabs.map((item) => (
+              <span className="dot dot-red" aria-hidden="true" />
+              <span className="dot dot-amber" aria-hidden="true" />
+              <span className="dot dot-green" aria-hidden="true" />
+              <div
+                className="window-tabs"
+                role="tablist"
+                aria-label="代码示例"
+                onKeyDown={onTabKeyDown}
+              >
+                {tabs.map((item, index) => (
                   <button
                     key={item.key}
+                    ref={(node) => {
+                      tabRefs.current[index] = node;
+                    }}
                     type="button"
                     role="tab"
+                    id={`hero-tab-${item.key}`}
                     aria-selected={tab === item.key}
+                    aria-controls={`hero-panel-${item.key}`}
+                    tabIndex={tab === item.key ? 0 : -1}
                     className={`window-tab ${tab === item.key ? "is-active" : ""}`}
                     onClick={() => setTab(item.key)}
                   >
@@ -124,24 +162,37 @@ export function Hero() {
                 ))}
               </div>
             </div>
-            <pre
-              className={`code ${tab === "agent" ? "is-prose" : ""}`}
-              aria-label={`${active.label}示例`}
-            >
-              {lines.map((line, index) => (
-                <div className="code-line" key={`${tab}-${index}`}>
-                  <span className="code-no" aria-hidden="true">
-                    {index + 1}
-                  </span>
-                  <span
-                    className="code-text"
-                    dangerouslySetInnerHTML={{
-                      __html: line.length > 0 ? highlight(line) : "&#8203;",
-                    }}
-                  />
+
+            {tabs.map((item) => {
+              const lines = snippets[item.key].split("\n");
+
+              return (
+                <div
+                  key={item.key}
+                  id={`hero-panel-${item.key}`}
+                  role="tabpanel"
+                  aria-labelledby={`hero-tab-${item.key}`}
+                  hidden={tab !== item.key}
+                >
+                  <pre className={`code ${item.key === "agent" ? "is-prose" : ""}`} tabIndex={0}>
+                    {lines.map((line, index) => (
+                      <div className="code-line" key={`${item.key}-${index}`}>
+                        <span className="code-no" aria-hidden="true">
+                          {index + 1}
+                        </span>
+                        <span
+                          className="code-text"
+                          dangerouslySetInnerHTML={{
+                            __html: line.length > 0 ? highlight(line) : "&#8203;",
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </pre>
                 </div>
-              ))}
-            </pre>
+              );
+            })}
+
             <div className="window-foot">
               <span>{active.file}</span>
               <div className="window-actions">

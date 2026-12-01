@@ -13,23 +13,62 @@ export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
 
+  // Only read scroll position once per frame, and stop tracking the active
+  // section with layout reads: an IntersectionObserver handles that instead.
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 10);
+    let frame = 0;
 
-      let current = "";
-      for (const link of links) {
-        const section = document.getElementById(link.href.slice(1));
-        if (section && section.getBoundingClientRect().top <= 160) {
-          current = link.href;
-        }
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      setScrolled(y > 10);
+      if (y < 200) {
+        setActive("");
       }
-      setActive(current);
     };
 
-    onScroll();
+    const onScroll = () => {
+      if (frame) {
+        return;
+      }
+      frame = window.requestAnimationFrame(update);
+    };
+
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") {
+      return;
+    }
+
+    const sections = links
+      .map((link) => document.getElementById(link.href.slice(1)))
+      .filter((section): section is HTMLElement => section !== null);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActive(`#${entry.target.id}`);
+          }
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+
+    for (const section of sections) {
+      observer.observe(section);
+    }
+
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -108,7 +147,7 @@ export function Nav() {
       </div>
 
       {open ? (
-        <div className="mobile-menu" id="mobile-menu">
+        <nav className="mobile-menu" id="mobile-menu" aria-label="移动端导航">
           {links.map((link) => (
             <a
               key={link.href}
@@ -122,7 +161,7 @@ export function Nav() {
           <a href="#start" className="mobile-link" onClick={() => setOpen(false)}>
             开始使用
           </a>
-        </div>
+        </nav>
       ) : null}
     </header>
   );

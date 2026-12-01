@@ -8,7 +8,7 @@
   --line-strong: rgba(255, 255, 255, 0.14);
   --text: #ececf3;
   --muted: #a0a0b0;
-  --dim: #6a6a7a;
+  --dim: #8b8b9c;
   --accent: #5b8cff;
   --accent-deep: #2557e0;
   --accent-2: #b79cff;
@@ -22,12 +22,37 @@
   --max: 1180px;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* Reset lives in the lowest-priority layer so component styles can always
+   override it without specificity games or !important. */
+@layer reset, base, components, utilities;
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body,
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  figure,
+  blockquote,
+  dl,
+  dd,
+  pre {
+    margin: 0;
+  }
+
+  ul,
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 }
 
 html {
@@ -40,9 +65,10 @@ html {
 body {
   min-height: 100vh;
   font-family: var(--body);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.7;
   color: var(--text);
+  overflow-wrap: break-word;
   background-color: var(--bg);
   background-image:
     radial-gradient(900px 620px at 12% -8%, rgba(91, 140, 255, 0.17), transparent 62%),
@@ -76,6 +102,7 @@ a {
 }
 
 button {
+  padding: 0;
   font: inherit;
   color: inherit;
   background: none;
@@ -100,7 +127,7 @@ button {
   z-index: 200;
   padding: 10px 16px;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: #fff;
   background: #12121b;
   border: 1px solid var(--line-strong);
@@ -128,7 +155,7 @@ button {
   gap: 8px;
   padding: 12px 22px;
   border-radius: 12px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: 0.01em;
   transition:
@@ -140,7 +167,7 @@ button {
 
 .btn-sm {
   padding: 9px 16px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   border-radius: 10px;
 }
 
@@ -222,7 +249,7 @@ button {
   gap: 10px;
   font-family: var(--display);
   font-weight: 700;
-  font-size: 18px;
+  font-size: 1.125rem;
   letter-spacing: -0.02em;
   color: #fff;
 }
@@ -236,7 +263,7 @@ button {
 
 .brand-badge {
   font-family: var(--body);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 500;
   line-height: 1;
   padding: 4px 6px;
@@ -255,7 +282,7 @@ button {
 
 .nav-link {
   position: relative;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
   transition: color 0.2s;
 }
@@ -326,7 +353,7 @@ button {
 
 .mobile-link {
   padding: 13px 4px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--muted);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
@@ -381,7 +408,7 @@ button {
   gap: 8px;
   padding: 6px 12px 6px 10px;
   margin-bottom: 26px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: #c3cdff;
   letter-spacing: 0.04em;
   border-radius: 999px;
@@ -399,8 +426,8 @@ button {
 
 .hero h1 {
   font-family: var(--display);
-  font-size: clamp(44px, 7vw, 82px);
-  line-height: 0.98;
+  font-size: clamp(2.75rem, 1.9rem + 3.6vw, 5.125rem);
+  line-height: 1.02;
   letter-spacing: -0.045em;
   font-weight: 700;
   color: #fff;
@@ -425,7 +452,7 @@ button {
 
 .hero-lead {
   max-width: 52ch;
-  font-size: clamp(15px, 1.6vw, 17px);
+  font-size: clamp(0.9375rem, 0.85rem + 0.35vw, 1.0625rem);
   line-height: 1.9;
   color: var(--muted);
   margin-bottom: 32px;
@@ -449,7 +476,7 @@ button {
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid var(--line);
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: #d8dae6;
 }
 
@@ -464,7 +491,7 @@ button {
   margin-left: 4px;
   padding: 5px 9px;
   border-radius: 8px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--muted);
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.02);
@@ -497,7 +524,7 @@ button {
 
 .hero-facts dt {
   font-family: var(--display);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: #fff;
@@ -505,7 +532,7 @@ button {
 }
 
 .hero-facts dd {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--dim);
 }
 
@@ -580,31 +607,52 @@ button {
 }
 
 .window-tab {
+  position: relative;
   padding: 4px 11px;
   border-radius: 7px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--dim);
-  transition: all 0.2s;
+  transition:
+    color 0.2s,
+    background 0.2s;
 }
 
 .window-tab:hover {
   color: var(--text);
 }
 
-.window-tab.is-active {
+/* Style the selected tab from ARIA, and pair the tint with an underline so
+   selection is never conveyed by colour alone (and survives forced colours). */
+.window-tab[aria-selected="true"] {
   color: #fff;
   background: rgba(91, 140, 255, 0.22);
+}
+
+.window-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 7px -1px;
+  border-block-end: 2px solid var(--accent);
+}
+
+.code-panel[hidden] {
+  display: none;
 }
 
 .code {
   position: relative;
   z-index: 1;
   margin: 0;
+  /* The window clips overflow, so draw the focus ring inside the scroller. */
+  &:focus-visible {
+    outline-offset: -2px;
+    border-radius: 4px;
+  }
   padding: 16px 0 18px;
   min-height: 340px;
   overflow-x: auto;
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   line-height: 1.85;
   color: #cfd3e2;
   tab-size: 2;
@@ -616,7 +664,7 @@ button {
 }
 
 .code::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.24);
   border-radius: 99px;
 }
 
@@ -634,8 +682,8 @@ button {
 
 .code-no {
   text-align: right;
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.16);
+  font-size: 0.6875rem;
+  color: rgba(255, 255, 255, 0.34);
   user-select: none;
   font-variant-numeric: tabular-nums;
 }
@@ -678,7 +726,7 @@ button {
   gap: 12px;
   padding: 8px 12px 8px 18px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--dim);
   border-top: 1px solid rgba(255, 255, 255, 0.05);
   background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.018));
@@ -704,6 +752,10 @@ button {
 .section {
   position: relative;
   padding: clamp(64px, 8vw, 112px) 0;
+  /* Sections start below the fold: defer their layout and paint, with a
+     placeholder height so the scrollbar does not jump. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 .section-alt::before {
@@ -737,7 +789,7 @@ button {
   gap: 10px;
   margin-bottom: 16px;
   font-family: var(--display);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -758,7 +810,7 @@ button {
 
 .section-title {
   font-family: var(--display);
-  font-size: clamp(30px, 4.2vw, 46px);
+  font-size: clamp(1.875rem, 1.45rem + 1.8vw, 2.875rem);
   line-height: 1.08;
   letter-spacing: -0.035em;
   font-weight: 700;
@@ -768,7 +820,7 @@ button {
 }
 
 .section-lead {
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.85;
   color: var(--muted);
   max-width: 56ch;
@@ -860,15 +912,15 @@ button {
 
 .way-no {
   font-family: var(--display);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.38);
 }
 
 .way-title {
   font-family: var(--display);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: #fff;
@@ -879,14 +931,14 @@ button {
   display: block;
   margin-top: 4px;
   font-family: var(--body);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 400;
   letter-spacing: 0.04em;
   color: var(--dim);
 }
 
 .way-body {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.8;
   color: var(--muted);
   margin-bottom: 22px;
@@ -897,7 +949,7 @@ button {
   align-items: center;
   gap: 6px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: #b9c8ff;
   padding: 5px 9px;
   border-radius: 7px;
@@ -980,7 +1032,7 @@ button {
 
 .bento-title {
   font-family: var(--display);
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: #fff;
@@ -988,7 +1040,7 @@ button {
 }
 
 .bento-body {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.8;
   color: var(--muted);
   max-width: 46ch;
@@ -998,7 +1050,7 @@ button {
   display: inline-block;
   margin-top: 20px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--dim);
 }
 
@@ -1131,7 +1183,7 @@ button {
 
 .show-title {
   font-family: var(--display);
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 600;
   letter-spacing: -0.015em;
   color: #fff;
@@ -1139,7 +1191,7 @@ button {
 }
 
 .show-sub {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--dim);
   margin-bottom: 18px;
 }
@@ -1154,7 +1206,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
   transition:
     color 0.2s,
@@ -1174,7 +1226,7 @@ button {
   align-items: center;
   gap: 8px;
   margin-top: 28px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
   transition: color 0.2s;
 }
@@ -1239,7 +1291,7 @@ button {
   justify-content: space-between;
   gap: 10px;
   font-family: var(--display);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: #fff;
@@ -1248,10 +1300,10 @@ button {
 
 .docs-count {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 400;
   letter-spacing: 0;
-  color: rgba(255, 255, 255, 0.26);
+  color: rgba(255, 255, 255, 0.46);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1270,7 +1322,7 @@ button {
   padding: 6px 8px;
   margin: 0 -8px;
   border-radius: 8px;
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   color: var(--muted);
   transition:
     color 0.2s,
@@ -1334,7 +1386,7 @@ button {
 
 .cta-title {
   font-family: var(--display);
-  font-size: clamp(28px, 4vw, 42px);
+  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.625rem);
   line-height: 1.1;
   letter-spacing: -0.035em;
   font-weight: 700;
@@ -1346,7 +1398,7 @@ button {
 .cta-lead {
   max-width: 48ch;
   margin: 0 auto 28px;
-  font-size: 14.5px;
+  font-size: 0.90625rem;
   line-height: 1.85;
   color: var(--muted);
   text-wrap: pretty;
@@ -1354,7 +1406,7 @@ button {
 
 .cta-command {
   margin-bottom: 26px;
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   background: rgba(8, 8, 12, 0.7);
   box-shadow: 0 18px 40px -34px rgba(0, 0, 0, 1);
 }
@@ -1364,7 +1416,7 @@ button {
   flex-wrap: wrap;
   justify-content: center;
   gap: 22px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -1386,6 +1438,8 @@ button {
   padding: clamp(48px, 6vw, 72px) 0 30px;
   border-top: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.012);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
 }
 
 .footer::before {
@@ -1411,14 +1465,14 @@ button {
 }
 
 .footer-text {
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   color: var(--muted);
   max-width: 34ch;
   margin-bottom: 10px;
 }
 
 .footer-source {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--dim);
 }
 
@@ -1429,7 +1483,7 @@ button {
 
 .footer-title {
   font-family: var(--display);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   color: #fff;
@@ -1441,7 +1495,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 13.5px;
+  font-size: 0.84375rem;
 }
 
 .footer-links a {
@@ -1463,7 +1517,7 @@ button {
   gap: 8px;
   padding-top: 22px;
   border-top: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--dim);
 }
 
@@ -1595,7 +1649,7 @@ button {
   }
 
   .code {
-    font-size: 11.5px;
+    font-size: 0.71875rem;
   }
 
   .code-line {
@@ -1632,5 +1686,93 @@ button {
   .reveal {
     opacity: 1;
     transform: none;
+  }
+
+  .hero-aurora {
+    animation: none;
+  }
+
+  .grad-text {
+    animation: none;
+    background-position: 0 0;
+  }
+}
+
+/* Hover-only affordances: keep cards from sticking in a hovered state on
+   touch screens, where :hover fires on tap and never clears. */
+@media (hover: none) {
+  .way-card:hover,
+  .bento-card:hover,
+  .show-card:hover,
+  .docs-card:hover {
+    transform: none;
+  }
+}
+
+/* Reinforce already-compliant colours for users who ask for more contrast. */
+@media (prefers-contrast: more) {
+  :root {
+    --muted: #d4d4e2;
+    --dim: #bcbccc;
+    --line: rgba(255, 255, 255, 0.26);
+    --line-strong: rgba(255, 255, 255, 0.44);
+  }
+
+  html {
+    scrollbar-color: rgba(255, 255, 255, 0.44) transparent;
+  }
+
+  .nav {
+    background: #07070a;
+  }
+}
+
+/* Forced colours (Windows High Contrast) strips backgrounds, shadows and
+   gradients, so restore borders and keep syntax colours readable. */
+@media (forced-colors: active) {
+  .nav,
+  .mobile-menu,
+  .window,
+  .way-card,
+  .bento-card,
+  .show-card,
+  .docs-card,
+  .cta,
+  .footer,
+  .hero-command,
+  .cta-command,
+  .copy-btn,
+  .btn-ghost {
+    border: 1px solid CanvasText;
+  }
+
+  .grad-text {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .tok-comment {
+    color: GrayText;
+  }
+
+  .tok-string,
+  .tok-keyword,
+  .tok-number {
+    color: CanvasText;
+  }
+}
+
+@layer utilities {
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 }

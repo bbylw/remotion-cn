@@ -49,7 +49,14 @@ export function Showcase() {
             <Reveal key={project.title} delay={index * 100}>
               <article className="show-card">
                 <div className="show-media">
-                  <img src={project.image} alt={project.alt} loading="lazy" />
+                  <img
+                    src={project.image}
+                    alt={project.alt}
+                    width={1280}
+                    height={720}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </div>
                 <div className="show-body">
                   <h3 className="show-title">{project.title}</h3>
