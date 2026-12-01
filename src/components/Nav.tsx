@@ -104,7 +104,6 @@ export function Nav() {
             </svg>
           </span>
           <span className="brand-text">Remotion</span>
-          <span className="brand-badge">中文</span>
         </a>
 
         <nav className="nav-links" aria-label="主导航">
