@@ -1,4 +1,4 @@
-import { ArrowRightIcon, ExternalIcon, GitHubIcon } from "./Icons";
+import { ArrowRightIcon, ExternalIcon, GitHubIcon, PlayIcon } from "./Icons";
 import { Reveal } from "./Reveal";
 
 const projects = [
@@ -7,6 +7,7 @@ const projects = [
     alt: "Fireship 用 Remotion 制作的视频",
     title: "“这个视频是用代码制作的”",
     subtitle: "Fireship · 百万订阅技术频道",
+    time: "02:14",
     actions: [
       { label: "观看视频", href: "https://youtu.be/deg8bOoziaE", icon: "play" as const },
       {
@@ -21,6 +22,7 @@ const projects = [
     alt: "GitHub Unwrapped 个性化年度回顾",
     title: "GitHub Unwrapped",
     subtitle: "为每一位开发者生成的年度回顾",
+    time: "01:30",
     actions: [
       { label: "在线试用", href: "https://www.githubunwrapped.com", icon: "external" as const },
       {
@@ -38,7 +40,10 @@ export function Showcase() {
       <div className="container">
         <Reveal>
           <div className="section-head">
-            <span className="eyebrow">案例</span>
+            <span className="eyebrow">
+              <span className="eyebrow-num">03</span>
+              案例
+            </span>
             <h2 className="section-title">用 Remotion 做出来的东西</h2>
             <p className="section-lead">从个人项目到知名科技频道，代码生成的视频已经上线。</p>
           </div>
@@ -57,6 +62,11 @@ export function Showcase() {
                     loading="lazy"
                     decoding="async"
                   />
+                  <span className="show-badge">案例</span>
+                  <span className="show-time">{project.time}</span>
+                  <span className="show-play" aria-hidden="true">
+                    <PlayIcon size={18} />
+                  </span>
                 </div>
                 <div className="show-body">
                   <h3 className="show-title">{project.title}</h3>
@@ -71,17 +81,7 @@ export function Showcase() {
                         className="show-link"
                       >
                         {action.icon === "github" ? <GitHubIcon size={14} /> : null}
-                        {action.icon === "play" ? (
-                          <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                            aria-hidden="true"
-                          >
-                            <path d="M7 4.5v15l13-7.5z" />
-                          </svg>
-                        ) : null}
+                        {action.icon === "play" ? <PlayIcon size={13} /> : null}
                         {action.icon === "external" ? <ExternalIcon size={14} /> : null}
                         {action.label}
                       </a>

@@ -39,7 +39,7 @@ export function Footer() {
             <a href="#top" className="brand">
               <span className="brand-mark" aria-hidden="true">
                 <svg width="30" height="30" viewBox="0 0 28 28" fill="none">
-                  <rect width="28" height="28" rx="8" fill="#2557e0" />
+                  <rect width="28" height="28" rx="8" fill="#7f74ff" />
                   <path d="M8 9h4.2l4 5-4 5H8l4-5-4-5z" fill="white" />
                   <path d="M14 9h4.2l4 5-4 5H14l4-5-4-5z" fill="white" opacity="0.55" />
                 </svg>
@@ -83,6 +83,10 @@ export function Footer() {
             回到顶部
             <ArrowRightIcon size={14} />
           </a>
+        </div>
+
+        <div className="footer-word" aria-hidden="true">
+          REMOTION
         </div>
       </div>
     </footer>

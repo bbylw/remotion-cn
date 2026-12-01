@@ -12,6 +12,7 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
+  const [progress, setProgress] = useState(0);
 
   // Only read scroll position once per frame, and stop tracking the active
   // section with layout reads: an IntersectionObserver handles that instead.
@@ -21,7 +22,9 @@ export function Nav() {
     const update = () => {
       frame = 0;
       const y = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
       setScrolled(y > 10);
+      setProgress(max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
       if (y < 200) {
         setActive("");
       }
@@ -88,6 +91,10 @@ export function Nav() {
 
   return (
     <header className={`nav ${scrolled ? "is-scrolled" : ""}`}>
+      <div className="nav-progress" aria-hidden="true">
+        <span style={{ transform: `scaleX(${progress})` }} />
+      </div>
+
       <div className="container nav-inner">
         <a href="#top" className="brand" onClick={() => setOpen(false)}>
           <span className="brand-mark" aria-hidden="true">
@@ -97,8 +104,8 @@ export function Nav() {
               <path d="M14 9h4.2l4 5-4 5H14l4-5-4-5z" fill="white" opacity="0.55" />
               <defs>
                 <linearGradient id="brand-grad" x1="0" y1="0" x2="28" y2="28">
-                  <stop stopColor="#5b8cff" />
-                  <stop offset="1" stopColor="#2557e0" />
+                  <stop stopColor="#a9c0ff" />
+                  <stop offset="1" stopColor="#7f74ff" />
                 </linearGradient>
               </defs>
             </svg>
