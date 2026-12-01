@@ -1,7 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { highlight } from "../lib/highlight";
 import { CopyButton } from "./CopyButton";
-import { ArrowRightIcon } from "./Icons";
+import { ArrowRightIcon, ExternalIcon, PlayIcon } from "./Icons";
 import { Reveal } from "./Reveal";
 
 const snippets = {
@@ -81,9 +81,10 @@ export function Hero() {
           </span>
 
           <h1>
-            把想法，
-            <br />
-            <span className="grad-text">写成视频。</span>
+            <span className="hero-line">把想法，</span>
+            <span className="hero-line">
+              <span className="grad-text">写成视频。</span>
+            </span>
           </h1>
 
           <p className="hero-lead">
@@ -103,6 +104,7 @@ export function Hero() {
               className="btn btn-ghost"
             >
               阅读文档
+              <ExternalIcon size={14} />
             </a>
           </div>
 
@@ -131,11 +133,15 @@ export function Hero() {
         </div>
 
         <Reveal className="hero-stage" delay={120}>
+          <div className="stage-frame" aria-hidden="true" />
+          <div className="stage-chip stage-chip-top">1920 × 1080</div>
+
           <div className="window">
             <div className="window-bar">
               <span className="dot dot-red" aria-hidden="true" />
               <span className="dot dot-amber" aria-hidden="true" />
               <span className="dot dot-green" aria-hidden="true" />
+              <span className="window-path">remotion-studio / {active.file}</span>
               <div
                 className="window-tabs"
                 role="tablist"
@@ -193,6 +199,17 @@ export function Hero() {
               );
             })}
 
+            <div className="timeline" aria-hidden="true">
+              <span className="timeline-play">
+                <PlayIcon size={10} />
+              </span>
+              <span className="timeline-track">
+                <span className="timeline-progress" />
+                <span className="timeline-head" />
+              </span>
+              <span className="timeline-time">00:12 / 00:30</span>
+            </div>
+
             <div className="window-foot">
               <span>{active.file}</span>
               <div className="window-actions">
@@ -201,6 +218,8 @@ export function Hero() {
               </div>
             </div>
           </div>
+
+          <div className="stage-chip stage-chip-bottom">60 fps</div>
         </Reveal>
       </div>
     </section>
