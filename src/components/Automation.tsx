@@ -7,10 +7,7 @@ export function Automation() {
       <div className="container">
         <Reveal>
           <div className="section-head">
-            <span className="eyebrow eyebrow-warm">
-              <span className="eyebrow-num">02</span>
-              视频自动化
-            </span>
+            <span className="eyebrow eyebrow-warm">视频自动化</span>
             <h2 className="section-title">让视频生产自动运转</h2>
             <p className="section-lead">
               一条视频可以手工做，一万条只能靠系统。Remotion 能被嵌进你已有的整个工作流。

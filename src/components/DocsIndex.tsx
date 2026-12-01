@@ -67,10 +67,7 @@ export function DocsIndex() {
       <div className="container">
         <Reveal>
           <div className="section-head">
-            <span className="eyebrow">
-              <span className="eyebrow-num">04</span>
-              文档索引
-            </span>
+            <span className="eyebrow">文档索引</span>
             <h2 className="section-title">1,200 页文档，从这里进去</h2>
             <p className="section-lead">官方文档按主题分成几条主线，挑你当前要做的事往下看就行。</p>
           </div>
