@@ -9,10 +9,7 @@ export function GetStarted() {
         <Reveal>
           <div className="cta">
             <div className="cta-glow" aria-hidden="true" />
-            <span className="eyebrow">
-              <span className="eyebrow-num">05</span>
-              快速开始
-            </span>
+            <span className="eyebrow">快速开始</span>
             <h2 className="cta-title">一行命令，开启创作</h2>
             <p className="cta-lead">
               确认已安装 Node.js，然后在终端里运行下面的命令。剩下的交给脚手架和你的第一个

@@ -105,10 +105,7 @@ export function Ways() {
       <div className="container">
         <Reveal>
           <div className="section-head">
-            <span className="eyebrow">
-              <span className="eyebrow-num">01</span>
-              三种方式
-            </span>
+            <span className="eyebrow">三种方式</span>
             <h2 className="section-title">同一个终点，三种走法</h2>
             <p className="section-lead">
               上游把定位改成了这三件事——智能体、交互式、编程式。选哪条都通向同一条视频。

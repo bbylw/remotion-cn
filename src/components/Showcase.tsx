@@ -40,10 +40,7 @@ export function Showcase() {
       <div className="container">
         <Reveal>
           <div className="section-head">
-            <span className="eyebrow">
-              <span className="eyebrow-num">03</span>
-              案例
-            </span>
+            <span className="eyebrow">案例</span>
             <h2 className="section-title">用 Remotion 做出来的东西</h2>
             <p className="section-lead">从个人项目到知名科技频道，代码生成的视频已经上线。</p>
           </div>
