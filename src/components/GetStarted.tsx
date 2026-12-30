@@ -1,5 +1,5 @@
 import { CopyButton } from "./CopyButton";
-import { ExternalIcon, GitHubIcon } from "./Icons";
+import { GitHubIcon } from "./Icons";
 import { Reveal } from "./Reveal";
 
 function QuickStartArt() {
@@ -439,23 +439,23 @@ export function GetStarted() {
                 <div className="cta-links">
                   <a href="https://www.remotion.dev/docs" target="_blank" rel="noreferrer">
                     安装文档
-                    <ExternalIcon size={14} />
+                    <span className="sr-only">（新标签页打开）</span>
                   </a>
                   <a href="https://www.remotion.dev/api" target="_blank" rel="noreferrer">
                     API 参考
-                    <ExternalIcon size={14} />
+                    <span className="sr-only">（新标签页打开）</span>
                   </a>
                   <a href="https://www.remotion.dev/" target="_blank" rel="noreferrer">
                     在线试用 Studio
-                    <ExternalIcon size={14} />
+                    <span className="sr-only">（新标签页打开）</span>
                   </a>
                   <a href="https://remotion.media" target="_blank" rel="noreferrer">
                     免费素材 remotion.media
-                    <ExternalIcon size={14} />
+                    <span className="sr-only">（新标签页打开）</span>
                   </a>
                   <a href="https://remotion.dev/discord" target="_blank" rel="noreferrer">
                     Discord 社区
-                    <ExternalIcon size={14} />
+                    <span className="sr-only">（新标签页打开）</span>
                   </a>
                   <a
                     href="https://github.com/remotion-dev/remotion"
@@ -464,6 +464,7 @@ export function GetStarted() {
                   >
                     <GitHubIcon size={14} />
                     GitHub
+                    <span className="sr-only">（新标签页打开）</span>
                   </a>
                 </div>
               </div>

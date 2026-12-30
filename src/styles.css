@@ -254,6 +254,11 @@ button {
   background: rgba(244, 241, 234, 0.09);
 }
 
+.copy-btn.is-failed {
+  color: #ffb38f;
+  border-color: rgba(255, 179, 143, 0.55);
+}
+
 /* ---------- nav ---------- */
 
 .nav {
@@ -343,6 +348,7 @@ button {
   padding: 6px 14px;
   border-radius: 999px;
   font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--muted);
   transition:
     color 0.2s,
@@ -355,7 +361,6 @@ button {
 
 .nav-link.is-active {
   color: #1a130c;
-  font-weight: 500;
   background: var(--yellow);
 }
 
@@ -834,7 +839,7 @@ button {
   min-height: 350px;
   overflow-x: auto;
   font-family: var(--mono);
-  font-size: 0.78125rem;
+  font-size: 0.75rem;
   line-height: 1.85;
   color: #d9d4c8;
   tab-size: 2;
@@ -1100,7 +1105,7 @@ button {
 .section-paper {
   --text: #17130f;
   --muted: #575047;
-  --dim: #7a7062;
+  --dim: #6f6659;
   --line: rgba(23, 19, 15, 0.14);
   --line-strong: rgba(23, 19, 15, 0.32);
   --accent-ink: #b93a14;
@@ -1566,11 +1571,11 @@ button {
   font-family: var(--mono);
   font-size: 0.6875rem;
   letter-spacing: 0.1em;
-  color: rgba(23, 19, 15, 0.55);
+  color: rgba(23, 19, 15, 0.68);
 }
 
 .is-featured .card-no {
-  color: rgba(244, 241, 234, 0.55);
+  color: rgba(244, 241, 234, 0.62);
 }
 
 .bento-title {
@@ -2011,7 +2016,6 @@ button {
 
 .show-link:hover {
   color: #1a130c;
-  font-weight: 500;
   background: var(--yellow);
   border-color: var(--yellow);
   transform: translateY(-1px);
@@ -2027,16 +2031,8 @@ button {
   transition: color 0.2s;
 }
 
-.show-more svg {
-  transition: transform 0.25s;
-}
-
 .show-more:hover {
   color: var(--yellow);
-}
-
-.show-more:hover svg {
-  transform: translateX(4px);
 }
 
 /* ---------- docs index ---------- */
@@ -2178,23 +2174,9 @@ button {
     padding 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.docs-arrow {
-  flex-shrink: 0;
-  opacity: 0.35;
-  transform: translateX(-4px);
-  transition:
-    opacity 0.2s,
-    transform 0.25s;
-}
-
 .docs-link:hover {
   color: #b93a14;
   padding-left: 4px;
-}
-
-.docs-link:hover .docs-arrow {
-  opacity: 1;
-  transform: translateX(0);
 }
 
 /* ---------- cta ---------- */
@@ -2562,17 +2544,8 @@ button {
   transition: color 0.2s;
 }
 
-.back-top svg {
-  rotate: -90deg;
-  transition: transform 0.25s;
-}
-
 .back-top:hover {
   color: var(--yellow);
-}
-
-.back-top:hover svg {
-  transform: translateY(-2px);
 }
 
 .footer-word {
@@ -2838,10 +2811,6 @@ button {
     font-size: 0.8125rem;
   }
 
-  .back-top svg {
-    opacity: 0.7;
-  }
-
   .footer-word {
     margin-top: 24px;
   }
@@ -2920,6 +2889,22 @@ button {
   }
 }
 
+@media (max-width: 380px) {
+  .hero-command {
+    gap: 7px;
+    padding: 9px 8px 9px 12px;
+    font-size: 0.75rem;
+  }
+
+  .hero-command code {
+    white-space: nowrap;
+  }
+
+  .hero-command .copy-btn span {
+    display: none;
+  }
+}
+
 @media (max-width: 420px) {
   .ticker-item {
     font-size: 0.8125rem;
@@ -2975,13 +2960,19 @@ button {
 @media (hover: none) {
   .way-card:hover,
   .bento-card:hover,
-  .show-card:hover {
+  .show-card:hover,
+  .show-link:hover {
     transform: none;
   }
 
   .way-card::after,
   .bento-card.is-featured::before {
     display: none;
+  }
+
+  /* Fixed backgrounds repaint on every scroll on mobile browsers. */
+  body {
+    background-attachment: scroll;
   }
 }
 
