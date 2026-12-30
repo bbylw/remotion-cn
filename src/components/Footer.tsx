@@ -1,3 +1,4 @@
+import { BrandMark } from "./BrandMark";
 import { ArrowRightIcon } from "./Icons";
 
 const columns = [
@@ -8,6 +9,8 @@ const columns = [
       { label: "API 参考", href: "https://www.remotion.dev/api" },
       { label: "展示", href: "https://remotion.dev/showcase" },
       { label: "模板", href: "https://remotion.dev/templates" },
+      { label: "元素", href: "https://remotion.dev/elements" },
+      { label: "特效", href: "https://remotion.dev/effects" },
     ],
   },
   {
@@ -16,6 +19,7 @@ const columns = [
       { label: "GitHub", href: "https://github.com/remotion-dev/remotion" },
       { label: "Discord", href: "https://remotion.dev/discord" },
       { label: "X / Twitter", href: "https://x.com/remotion" },
+      { label: "YouTube", href: "https://youtube.com/@remotion_dev" },
       { label: "参与贡献", href: "https://remotion.dev/contributing" },
     ],
   },
@@ -37,13 +41,7 @@ export function Footer() {
         <div className="footer-grid">
           <div className="footer-brand">
             <a href="#top" className="brand">
-              <span className="brand-mark" aria-hidden="true">
-                <svg width="30" height="30" viewBox="0 0 28 28" fill="none">
-                  <rect width="28" height="28" rx="8" fill="#7f74ff" />
-                  <path d="M8 9h4.2l4 5-4 5H8l4-5-4-5z" fill="white" />
-                  <path d="M14 9h4.2l4 5-4 5H14l4-5-4-5z" fill="white" opacity="0.55" />
-                </svg>
-              </span>
+              <BrandMark />
               <span className="brand-text">Remotion</span>
             </a>
             <p className="footer-text">

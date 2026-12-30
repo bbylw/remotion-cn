@@ -18,10 +18,10 @@ const ways: Way[] = [
     no: "01",
     title: "智能体",
     subtitle: "把想法交给 AI",
-    tag: "Agent Skills",
-    tint: "139, 157, 255",
+    tag: "Agent Skills · Agent Plugins",
+    tint: "#ffd75e",
     Icon: SparklesIcon,
-    body: "用自然语言描述画面，智能体读取项目、生成 Remotion 组件、跑预览并自己迭代，直到节奏和细节都对。",
+    body: "在 ChatGPT、Claude 或 Grok 里用自然语言描述画面，智能体读取项目、生成 Remotion 组件、跑预览并自己迭代，直到节奏和细节都对。",
     visual: (
       <div className="way-visual" aria-hidden="true">
         <p className="mock-prompt">
@@ -39,8 +39,8 @@ const ways: Way[] = [
     no: "02",
     title: "交互式",
     subtitle: "像编辑器一样调整",
-    tag: "Remotion Studio",
-    tint: "195, 166, 255",
+    tag: "Remotion Studio · Elements",
+    tint: "#a5b0ff",
     Icon: SlidersIcon,
     body: "在 Remotion Studio 里拖拽时间线、实时改参数，所见即所得。不是渲染黑盒，改完立刻看到下一帧。",
     visual: (
@@ -79,7 +79,7 @@ const ways: Way[] = [
     title: "编程式",
     subtitle: "每一帧都在你手里",
     tag: "React + TypeScript",
-    tint: "255, 149, 104",
+    tint: "#ff9163",
     Icon: CodeIcon,
     body: "组件、函数、数据驱动动画全部可用。视频就是代码，可以 review、可以复用、可以接进任何流水线。",
     visual: (
@@ -101,14 +101,16 @@ const ways: Way[] = [
 
 export function Ways() {
   return (
-    <section className="section" id="ways">
+    <section className="section ways" id="ways">
       <div className="container">
         <Reveal>
           <div className="section-head">
-            <span className="eyebrow">三种方式</span>
+            <span className="eyebrow">
+              <em>01</em>三种方式
+            </span>
             <h2 className="section-title">同一个终点，三种走法</h2>
             <p className="section-lead">
-              上游把定位改成了这三件事——智能体、交互式、编程式。选哪条都通向同一条视频。
+              上游把定位归纳成这三件事——智能体、交互式、编程式。选哪条都通向同一条视频。
             </p>
           </div>
         </Reveal>
@@ -118,7 +120,11 @@ export function Ways() {
             const WayIcon = way.Icon;
             return (
               <Reveal key={way.no} delay={index * 90}>
-                <article className="way-card" style={{ "--tint": way.tint } as CSSProperties}>
+                <article
+                  className="way-card"
+                  data-glow
+                  style={{ "--tint": way.tint } as CSSProperties}
+                >
                   <div className="way-top">
                     <span className="way-icon">
                       <WayIcon size={20} />
