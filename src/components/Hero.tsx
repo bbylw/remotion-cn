@@ -73,12 +73,18 @@ export function Hero() {
   return (
     <section className="hero" id="top">
       <div className="hero-aurora" aria-hidden="true" />
+      <div className="hero-grid-bg" aria-hidden="true" />
+      <div className="hero-word" aria-hidden="true">
+        REMOTION
+      </div>
       <div className="container hero-grid">
         <div className="hero-copy">
           <span className="pill">
             <span className="pill-dot" aria-hidden="true" />
             已同步上游 v4.0.553
           </span>
+
+          <p className="hero-kicker">Make videos programmatically.</p>
 
           <h1>
             <span className="hero-line">把想法，</span>
@@ -134,8 +140,11 @@ export function Hero() {
         </div>
 
         <Reveal className="hero-stage" delay={120}>
+          <div className="stage-glow" aria-hidden="true" />
           <div className="stage-frame" aria-hidden="true" />
-          <div className="stage-chip stage-chip-top">1920 × 1080</div>
+          <div className="stage-chip stage-chip-top" aria-hidden="true">
+            SCENE 01 · 1920 × 1080
+          </div>
 
           <div className="window">
             <div className="window-bar">
@@ -220,7 +229,9 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="stage-chip stage-chip-bottom">60 fps</div>
+          <div className="stage-chip stage-chip-bottom" aria-hidden="true">
+            60 FPS · LIVE
+          </div>
         </Reveal>
       </div>
     </section>

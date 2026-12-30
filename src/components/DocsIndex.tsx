@@ -76,24 +76,47 @@ const socials = [
 
 export function DocsIndex() {
   return (
-    <section className="section section-alt" id="docs">
-      <div className="container">
-        <Reveal>
-          <div className="section-head">
-            <span className="eyebrow">文档索引</span>
-            <h2 className="section-title">1,200 页文档，从这里进去</h2>
-            <p className="section-lead">官方文档按主题分成几条主线，挑你当前要做的事往下看就行。</p>
+    <section className="section section-paper docs" id="docs">
+      <div className="container docs-layout">
+        <Reveal className="docs-intro">
+          <span className="eyebrow">
+            <em>04</em>文档索引
+          </span>
+          <h2 className="section-title">
+            1,200 页文档，
+            <br />
+            从这里进去
+          </h2>
+          <p className="section-lead">官方文档按主题分成几条主线，挑你当前要做的事往下看就行。</p>
+
+          <div className="docs-social">
+            <span>关注 Remotion</span>
+            {socials.map((social) => (
+              <a key={social.href} href={social.href} target="_blank" rel="noreferrer">
+                {social.label}
+                <ExternalIcon size={12} />
+              </a>
+            ))}
           </div>
+
+          <p className="docs-stamp" aria-hidden="true">
+            INDEX · 1200+ PAGES
+          </p>
         </Reveal>
 
-        <div className="docs-grid">
+        <div className="docs-groups">
           {groups.map((group, index) => (
-            <Reveal key={group.title} delay={index * 60}>
-              <div className="docs-card">
-                <h3 className="docs-card-title">
-                  <span>{group.title}</span>
-                  <span className="docs-count">{String(group.links.length).padStart(2, "0")}</span>
-                </h3>
+            <Reveal key={group.title} className="docs-row" delay={index * 60}>
+              <section className="docs-group" aria-labelledby={`docs-title-${index}`}>
+                <header className="docs-group-head">
+                  <span className="docs-group-no">{String(index + 1).padStart(2, "0")}</span>
+                  <h3 id={`docs-title-${index}`} className="docs-group-title">
+                    {group.title}
+                  </h3>
+                  <span className="docs-count" aria-label={`${group.links.length} 个条目`}>
+                    {String(group.links.length).padStart(2, "0")}
+                  </span>
+                </header>
                 <ul className="docs-list">
                   {group.links.map((link) => (
                     <li key={link.href}>
@@ -104,22 +127,10 @@ export function DocsIndex() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </section>
             </Reveal>
           ))}
         </div>
-
-        <Reveal delay={120}>
-          <div className="docs-social">
-            <span>关注 Remotion</span>
-            {socials.map((social) => (
-              <a key={social.href} href={social.href} target="_blank" rel="noreferrer">
-                {social.label}
-                <ExternalIcon size={12} />
-              </a>
-            ))}
-          </div>
-        </Reveal>
       </div>
     </section>
   );
