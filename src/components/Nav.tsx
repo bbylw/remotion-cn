@@ -58,13 +58,19 @@ export function Nav() {
       .map((link) => document.getElementById(link.href.slice(1)))
       .filter((section): section is HTMLElement => section !== null);
 
+    const visible = new Set<string>();
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setActive(`#${entry.target.id}`);
+            visible.add(entry.target.id);
+          } else {
+            visible.delete(entry.target.id);
           }
         }
+        const first = links.find((link) => visible.has(link.href.slice(1)));
+        setActive(first ? first.href : "");
       },
       { rootMargin: "-45% 0px -50% 0px" },
     );
@@ -97,7 +103,7 @@ export function Nav() {
 
     const onHashChange = () => setOpen(false);
 
-    const desktop = window.matchMedia("(min-width: 960px)");
+    const desktop = window.matchMedia("(min-width: 900px)");
     const onViewportChange = (event: MediaQueryListEvent) => {
       if (event.matches) {
         setOpen(false);
