@@ -1,5 +1,5 @@
 const TOKEN =
-  /(\/\/[^\n]*)|('[^'\n]*'|"[^"\n]*"|`[^`]*`)|\b(import|from|export|const|let|return|await|async|function|new|type|interface|extends)\b|\b(\d+(?:\.\d+)?)\b/g;
+  /(\/\/[^\n]*)|('[^'\n]*'|"[^"\n]*"|`[^`]*`)|(<\/?[A-Za-z][\w.-]*)|(import|from|export|const|let|return|await|async|function|new|type|interface|extends|true|false)\b|(\d+(?:\.\d+)?)\b/g;
 
 const escapeHtml = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -12,14 +12,16 @@ export function highlight(code: string): string {
     const index = match.index ?? 0;
     html += escapeHtml(code.slice(cursor, index));
 
-    const [full, comment, string, keyword] = match;
+    const [full, comment, string, tag, keyword] = match;
     const className = comment
       ? "tok-comment"
       : string
         ? "tok-string"
-        : keyword
-          ? "tok-keyword"
-          : "tok-number";
+        : tag
+          ? "tok-tag"
+          : keyword
+            ? "tok-keyword"
+            : "tok-number";
 
     html += `<span class="${className}">${escapeHtml(full)}</span>`;
     cursor = index + full.length;

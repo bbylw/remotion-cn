@@ -36,12 +36,17 @@ const projects = [
 
 export function Showcase() {
   return (
-    <section className="section" id="showcase">
+    <section className="section showcase" id="showcase">
       <div className="container">
         <Reveal>
           <div className="section-head">
-            <span className="eyebrow">案例</span>
-            <h2 className="section-title">用 Remotion 做出来的东西</h2>
+            <span className="eyebrow">
+              <em>03</em>案例
+            </span>
+            <h2 className="section-title">
+              <span className="title-chunk">用 Remotion</span>{" "}
+              <span className="title-chunk">做出来的东西</span>
+            </h2>
             <p className="section-lead">从个人项目到知名科技频道，代码生成的视频已经上线。</p>
           </div>
         </Reveal>
@@ -59,7 +64,7 @@ export function Showcase() {
                     loading="lazy"
                     decoding="async"
                   />
-                  <span className="show-badge">案例</span>
+                  <span className="show-badge">REEL {String(index + 1).padStart(2, "0")}</span>
                   <span className="show-time">{project.time}</span>
                   <span className="show-play" aria-hidden="true">
                     <PlayIcon size={18} />

@@ -411,7 +411,9 @@ export function GetStarted() {
             <div className="cta-glow" aria-hidden="true" />
             <div className="cta-inner">
               <div className="cta-copy">
-                <span className="eyebrow">快速开始</span>
+                <span className="eyebrow">
+                  <em>05</em>快速开始
+                </span>
                 <h2 className="cta-title">一行命令，开启创作</h2>
                 <p className="cta-lead">
                   确认已安装 Node.js，然后在终端里运行下面的命令。剩下的交给脚手架和你的第一个
@@ -441,6 +443,14 @@ export function GetStarted() {
                   </a>
                   <a href="https://www.remotion.dev/api" target="_blank" rel="noreferrer">
                     API 参考
+                    <ExternalIcon size={14} />
+                  </a>
+                  <a href="https://www.remotion.dev/" target="_blank" rel="noreferrer">
+                    在线试用 Studio
+                    <ExternalIcon size={14} />
+                  </a>
+                  <a href="https://remotion.media" target="_blank" rel="noreferrer">
+                    免费素材 remotion.media
                     <ExternalIcon size={14} />
                   </a>
                   <a href="https://remotion.dev/discord" target="_blank" rel="noreferrer">
