@@ -443,6 +443,14 @@ export function GetStarted() {
                     API 参考
                     <ExternalIcon size={14} />
                   </a>
+                  <a href="https://www.remotion.dev/" target="_blank" rel="noreferrer">
+                    在线试用 Studio
+                    <ExternalIcon size={14} />
+                  </a>
+                  <a href="https://remotion.media" target="_blank" rel="noreferrer">
+                    免费素材 remotion.media
+                    <ExternalIcon size={14} />
+                  </a>
                   <a href="https://remotion.dev/discord" target="_blank" rel="noreferrer">
                     Discord 社区
                     <ExternalIcon size={14} />
