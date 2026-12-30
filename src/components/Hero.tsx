@@ -77,7 +77,7 @@ export function Hero() {
         <div className="hero-copy">
           <span className="pill">
             <span className="pill-dot" aria-hidden="true" />
-            已同步上游 README
+            已同步上游 v4.0.553
           </span>
 
           <h1>
@@ -89,7 +89,8 @@ export function Hero() {
 
           <p className="hero-lead">
             Remotion 让你用 React 组件制作视频：把想法交给智能体生成，像编辑器一样交互式调整，
-            或者以代码掌控每一帧。CSS、Canvas、SVG、WebGL，你熟悉的都能用。
+            或者以代码掌控每一帧。ChatGPT、Claude、Grok 都能直接上手，CSS、Canvas、SVG、WebGL
+            也全都能用。
           </p>
 
           <div className="hero-actions">
@@ -122,12 +123,12 @@ export function Hero() {
               <dd>页官方文档</dd>
             </div>
             <div>
-              <dt>React 19</dt>
-              <dd>组件即画面</dd>
+              <dt>82K</dt>
+              <dd>GitHub Stars</dd>
             </div>
             <div>
-              <dt>4 种</dt>
-              <dd>渲染方式</dd>
+              <dt>10M+</dt>
+              <dd>每月安装量</dd>
             </div>
           </dl>
         </div>

@@ -1,4 +1,4 @@
-import { ArrowRightIcon } from "./Icons";
+import { ArrowRightIcon, ExternalIcon } from "./Icons";
 import { Reveal } from "./Reveal";
 
 const groups = [
@@ -17,8 +17,11 @@ const groups = [
       { label: "元素", href: "https://remotion.dev/elements" },
       { label: "特效", href: "https://remotion.dev/effects" },
       { label: "转场", href: "https://remotion.dev/transitions" },
+      { label: "音效", href: "https://remotion.dev/docs/sfx" },
       { label: "字幕", href: "https://remotion.dev/docs/captions" },
       { label: "字体", href: "https://remotion.dev/docs/fonts" },
+      { label: "调色", href: "https://remotion.dev/docs/color-correction" },
+      { label: "形状", href: "https://remotion.dev/docs/shapes" },
     ],
   },
   {
@@ -54,11 +57,21 @@ const groups = [
     links: [
       { label: "许可证", href: "https://remotion.dev/license" },
       { label: "商店", href: "https://www.remotion.dev/store" },
+      { label: "展示", href: "https://remotion.dev/showcase" },
       { label: "关于 Remotion", href: "https://remotion.dev/about" },
       { label: "支持", href: "https://remotion.dev/support" },
+      { label: "搜索", href: "https://remotion.dev/search" },
       { label: "问 AI", href: "https://remotion.dev/ai" },
+      { label: "GitHub Issues", href: "https://github.com/remotion-dev/remotion/issues" },
     ],
   },
+];
+
+const socials = [
+  { label: "X", href: "https://x.com/remotion" },
+  { label: "YouTube", href: "https://youtube.com/@remotion_dev" },
+  { label: "Instagram", href: "https://instagram.com/remotion" },
+  { label: "LinkedIn", href: "https://linkedin.com/company/remotion" },
 ];
 
 export function DocsIndex() {
@@ -95,6 +108,18 @@ export function DocsIndex() {
             </Reveal>
           ))}
         </div>
+
+        <Reveal delay={120}>
+          <div className="docs-social">
+            <span>关注 Remotion</span>
+            {socials.map((social) => (
+              <a key={social.href} href={social.href} target="_blank" rel="noreferrer">
+                {social.label}
+                <ExternalIcon size={12} />
+              </a>
+            ))}
+          </div>
+        </Reveal>
       </div>
     </section>
   );

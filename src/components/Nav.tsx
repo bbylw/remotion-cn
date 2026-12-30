@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { BrandMark } from "./BrandMark";
 import { CloseIcon, GitHubIcon, MenuIcon } from "./Icons";
 
 const links = [
@@ -13,6 +14,7 @@ export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
   const [progress, setProgress] = useState(0);
+  const headerRef = useRef<HTMLElement | null>(null);
 
   // Only read scroll position once per frame, and stop tracking the active
   // section with layout reads: an IntersectionObserver handles that instead.
@@ -74,6 +76,8 @@ export function Nav() {
     return () => observer.disconnect();
   }, []);
 
+  // Close the mobile menu on Escape, outside taps, hash navigation and when
+  // the layout switches to the desktop nav.
   useEffect(() => {
     if (!open) {
       return;
@@ -85,31 +89,43 @@ export function Nav() {
       }
     };
 
+    const onPointerDown = (event: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+
+    const onHashChange = () => setOpen(false);
+
+    const desktop = window.matchMedia("(min-width: 960px)");
+    const onViewportChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setOpen(false);
+      }
+    };
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("hashchange", onHashChange);
+    desktop.addEventListener("change", onViewportChange);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("hashchange", onHashChange);
+      desktop.removeEventListener("change", onViewportChange);
+    };
   }, [open]);
 
   return (
-    <header className={`nav ${scrolled ? "is-scrolled" : ""}`}>
+    <header ref={headerRef} className={`nav ${scrolled ? "is-scrolled" : ""}`}>
       <div className="nav-progress" aria-hidden="true">
         <span style={{ transform: `scaleX(${progress})` }} />
       </div>
 
       <div className="container nav-inner">
         <a href="#top" className="brand" onClick={() => setOpen(false)}>
-          <span className="brand-mark" aria-hidden="true">
-            <svg width="30" height="30" viewBox="0 0 28 28" fill="none">
-              <rect width="28" height="28" rx="8" fill="url(#brand-grad)" />
-              <path d="M8 9h4.2l4 5-4 5H8l4-5-4-5z" fill="white" />
-              <path d="M14 9h4.2l4 5-4 5H14l4-5-4-5z" fill="white" opacity="0.55" />
-              <defs>
-                <linearGradient id="brand-grad" x1="0" y1="0" x2="28" y2="28">
-                  <stop stopColor="#a9c0ff" />
-                  <stop offset="1" stopColor="#7f74ff" />
-                </linearGradient>
-              </defs>
-            </svg>
-          </span>
+          <BrandMark />
           <span className="brand-text">Remotion</span>
         </a>
 
@@ -158,7 +174,7 @@ export function Nav() {
             <a
               key={link.href}
               href={link.href}
-              className="mobile-link"
+              className={`mobile-link ${active === link.href ? "is-active" : ""}`}
               onClick={() => setOpen(false)}
             >
               {link.label}
