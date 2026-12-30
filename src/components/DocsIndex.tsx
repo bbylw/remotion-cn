@@ -1,4 +1,3 @@
-import { ArrowRightIcon, ExternalIcon } from "./Icons";
 import { Reveal } from "./Reveal";
 
 const groups = [
@@ -94,7 +93,7 @@ export function DocsIndex() {
             {socials.map((social) => (
               <a key={social.href} href={social.href} target="_blank" rel="noreferrer">
                 {social.label}
-                <ExternalIcon size={12} />
+                <span className="sr-only">（新标签页打开）</span>
               </a>
             ))}
           </div>
@@ -122,7 +121,7 @@ export function DocsIndex() {
                     <li key={link.href}>
                       <a className="docs-link" href={link.href} target="_blank" rel="noreferrer">
                         <span>{link.label}</span>
-                        <ArrowRightIcon size={13} className="docs-arrow" />
+                        <span className="sr-only">（新标签页打开）</span>
                       </a>
                     </li>
                   ))}

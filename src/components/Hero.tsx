@@ -1,19 +1,23 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { highlight } from "../lib/highlight";
 import { CopyButton } from "./CopyButton";
-import { ArrowRightIcon, ExternalIcon, PlayIcon } from "./Icons";
+import { PlayIcon } from "./Icons";
 import { Reveal } from "./Reveal";
 
 const snippets = {
   component: `// 一个 React 组件，就是一个视频场景
-import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
+import {
+  AbsoluteFill, interpolate, useCurrentFrame,
+} from 'remotion';
 
 export const Title = () => {
   const frame = useCurrentFrame();
   const opacity = interpolate(frame, [0, 30], [0, 1]);
 
   return (
-    <AbsoluteFill style={{ justifyContent: 'center', background: '#08080a' }}>
+    <AbsoluteFill style={{
+      justifyContent: 'center', background: '#08080a',
+    }}>
       <h1 style={{ opacity, color: 'white', fontSize: 120 }}>
         Hello, Remotion!
       </h1>
@@ -94,15 +98,14 @@ export function Hero() {
           </h1>
 
           <p className="hero-lead">
-            Remotion 让你用 React 组件制作视频：把想法交给智能体生成，像编辑器一样交互式调整，
-            或者以代码掌控每一帧。ChatGPT、Claude、Grok 都能直接上手，CSS、Canvas、SVG、WebGL
-            也全都能用。
+            Remotion 让你用 React
+            组件制作视频：把想法交给智能体生成，像编辑器一样交互式调整，或者以代码掌控每一帧。ChatGPT、Claude、Grok
+            都能直接上手，CSS、Canvas、SVG、WebGL 也全都能用。
           </p>
 
           <div className="hero-actions">
             <a href="#start" className="btn btn-primary">
               立即开始
-              <ArrowRightIcon />
             </a>
             <a
               href="https://www.remotion.dev/docs"
@@ -111,7 +114,7 @@ export function Hero() {
               className="btn btn-ghost"
             >
               阅读文档
-              <ExternalIcon size={14} />
+              <span className="sr-only">（新标签页打开）</span>
             </a>
           </div>
 
