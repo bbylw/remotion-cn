@@ -13,8 +13,8 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
-  const [progress, setProgress] = useState(0);
   const headerRef = useRef<HTMLElement | null>(null);
+  const progressRef = useRef<HTMLSpanElement | null>(null);
 
   // Only read scroll position once per frame, and stop tracking the active
   // section with layout reads: an IntersectionObserver handles that instead.
@@ -25,8 +25,12 @@ export function Nav() {
       frame = 0;
       const y = window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      // Write the progress bar directly so scrolling does not re-render the nav.
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${ratio})`;
+      }
       setScrolled(y > 10);
-      setProgress(max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
       if (y < 200) {
         setActive("");
       }
@@ -126,7 +130,7 @@ export function Nav() {
   return (
     <header ref={headerRef} className={`nav ${scrolled ? "is-scrolled" : ""}`}>
       <div className="nav-progress" aria-hidden="true">
-        <span style={{ transform: `scaleX(${progress})` }} />
+        <span ref={progressRef} />
       </div>
 
       <div className="container nav-inner">
@@ -141,7 +145,7 @@ export function Nav() {
               key={link.href}
               href={link.href}
               className={`nav-link ${active === link.href ? "is-active" : ""}`}
-              aria-current={active === link.href ? "true" : undefined}
+              aria-current={active === link.href ? "location" : undefined}
             >
               {link.label}
             </a>
@@ -154,7 +158,7 @@ export function Nav() {
             target="_blank"
             rel="noreferrer"
             className="icon-btn"
-            aria-label="GitHub 仓库"
+            aria-label="GitHub 仓库（新标签页打开）"
           >
             <GitHubIcon size={18} />
           </a>

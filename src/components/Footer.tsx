@@ -1,5 +1,4 @@
 import { BrandMark } from "./BrandMark";
-import { ArrowRightIcon } from "./Icons";
 
 const columns = [
   {
@@ -35,6 +34,8 @@ const columns = [
 ];
 
 export function Footer() {
+  const year = new Date().getFullYear();
+
   return (
     <footer className="footer">
       <div className="container">
@@ -51,6 +52,7 @@ export function Footer() {
               本站内容跟随{" "}
               <a href="https://github.com/remotion-dev/remotion" target="_blank" rel="noreferrer">
                 remotion-dev/remotion
+                <span className="sr-only">（新标签页打开）</span>
               </a>{" "}
               更新。
             </p>
@@ -64,6 +66,7 @@ export function Footer() {
                   <li key={link.href}>
                     <a href={link.href} target="_blank" rel="noreferrer">
                       {link.label}
+                      <span className="sr-only">（新标签页打开）</span>
                     </a>
                   </li>
                 ))}
@@ -75,11 +78,10 @@ export function Footer() {
         <div className="footer-bottom">
           <div className="footer-meta">
             <p className="footer-note">Remotion 采用特殊许可证，部分商业场景需要购买公司许可。</p>
-            <p className="footer-copy">© 2026 Remotion</p>
+            <p className="footer-copy">© {year} Remotion</p>
           </div>
           <a href="#top" className="back-top">
             回到顶部
-            <ArrowRightIcon size={14} />
           </a>
         </div>
 

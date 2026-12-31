@@ -1,4 +1,4 @@
-import { ArrowRightIcon, ExternalIcon, GitHubIcon, PlayIcon } from "./Icons";
+import { GitHubIcon, PlayIcon } from "./Icons";
 import { Reveal } from "./Reveal";
 
 const projects = [
@@ -84,8 +84,8 @@ export function Showcase() {
                       >
                         {action.icon === "github" ? <GitHubIcon size={14} /> : null}
                         {action.icon === "play" ? <PlayIcon size={13} /> : null}
-                        {action.icon === "external" ? <ExternalIcon size={14} /> : null}
                         {action.label}
+                        <span className="sr-only">（新标签页打开）</span>
                       </a>
                     ))}
                   </div>
@@ -103,7 +103,7 @@ export function Showcase() {
             className="show-more"
           >
             在 Remotion 展示中查看更多
-            <ArrowRightIcon size={15} />
+            <span className="sr-only">（新标签页打开）</span>
           </a>
         </Reveal>
       </div>
