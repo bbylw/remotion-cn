@@ -1,6 +1,13 @@
+import { useRef, useState, type KeyboardEvent } from "react";
 import { CopyButton } from "./CopyButton";
 import { GitHubIcon } from "./Icons";
 import { Reveal } from "./Reveal";
+
+const packageManagers = [
+  { key: "npm", label: "npm", command: "npx create-video@latest" },
+  { key: "pnpm", label: "pnpm", command: "pnpm dlx create-video@latest" },
+  { key: "bun", label: "bun", command: "bunx create-video@latest" },
+] as const;
 
 function QuickStartArt() {
   const waveform =
@@ -68,24 +75,18 @@ function QuickStartArt() {
         <circle cx="46" cy="48" r="3.2" fill="#ff5f57" />
         <circle cx="58" cy="48" r="3.2" fill="#febc2e" />
         <circle cx="70" cy="48" r="3.2" fill="#28c840" />
-        <text
-          x="86"
-          y="52"
-          fill="#8f93a8"
-          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-          fontSize="9"
-        >
+        <text x="86" y="53" fill="#a8adc4" fontFamily="JetBrains Mono, monospace" fontSize="11">
           Title.tsx
         </text>
         <text
           x="340"
-          y="52"
-          fill="#61657a"
-          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-          fontSize="9"
+          y="53"
+          fill="#a8adc4"
+          fontFamily="JetBrains Mono, monospace"
+          fontSize="11"
           textAnchor="end"
         >
-          30f
+          150f
         </text>
         <line x1="26" y1="66" x2="358" y2="66" stroke="rgba(255,255,255,0.08)" />
 
@@ -98,32 +99,26 @@ function QuickStartArt() {
             d="M42 152C82 122 112 180 152 150S222 122 262 152 322 182 342 150"
             stroke="rgba(255,255,255,0.08)"
           />
-          <text
-            x="54"
-            y="98"
-            fill="#6f748a"
-            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-            fontSize="7"
-            letterSpacing="0.5"
-          >
+          <text x="54" y="100" fill="#a8adc4" fontFamily="JetBrains Mono, monospace" fontSize="10">
             1920 × 1080
           </text>
-          <circle cx="306" cy="94" r="2" fill="#ff7a59" />
+          <circle cx="290" cy="96" r="2.5" fill="#ff7a59" />
           <text
-            x="312"
-            y="97"
-            fill="#6f748a"
-            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-            fontSize="6.5"
+            x="330"
+            y="100"
+            fill="#a8adc4"
+            fontFamily="JetBrains Mono, monospace"
+            fontSize="10"
+            textAnchor="end"
           >
-            60FPS
+            30FPS
           </text>
           <text
             x="192"
-            y="126"
+            y="130"
             fill="#f2f2f7"
-            fontFamily="Space Grotesk, Noto Sans SC, sans-serif"
-            fontSize="22"
+            fontFamily="Space Grotesk, sans-serif"
+            fontSize="24"
             fontWeight="700"
             letterSpacing="-0.6"
             textAnchor="middle"
@@ -132,10 +127,10 @@ function QuickStartArt() {
           </text>
           <text
             x="192"
-            y="150"
+            y="157"
             fill="url(#qs-blue)"
-            fontFamily="Space Grotesk, Noto Sans SC, sans-serif"
-            fontSize="22"
+            fontFamily="Space Grotesk, sans-serif"
+            fontSize="24"
             fontWeight="700"
             letterSpacing="-0.6"
             textAnchor="middle"
@@ -149,21 +144,15 @@ function QuickStartArt() {
             x2="206"
             y2="188"
             stroke="url(#qs-blue)"
-            strokeWidth="2"
+            strokeWidth="2.5"
             strokeLinecap="round"
           />
-          <circle cx="206" cy="188" r="2.6" fill="#ffffff" />
+          <circle cx="206" cy="188" r="3" fill="#ffffff" />
         </g>
         <rect x="42" y="80" width="300" height="122" rx="10" stroke="rgba(255,255,255,0.1)" />
 
-        <text
-          x="42"
-          y="230"
-          fill="#61657a"
-          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-          fontSize="7.5"
-        >
-          Composition · 30 frames
+        <text x="42" y="230" fill="#a8adc4" fontFamily="JetBrains Mono, monospace" fontSize="10.5">
+          Composition · Title
         </text>
 
         {/* timeline */}
@@ -178,71 +167,90 @@ function QuickStartArt() {
         />
         <text
           x="42"
-          y="280"
-          fill="#9aa0b8"
-          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-          fontSize="9"
+          y="282"
+          fill="#c9cde0"
+          fontFamily="JetBrains Mono, monospace"
+          fontSize="11.5"
+          fontWeight="500"
         >
           Timeline
         </text>
         <text
           x="342"
-          y="280"
-          fill="#61657a"
-          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-          fontSize="8"
+          y="282"
+          fill="#a8adc4"
+          fontFamily="JetBrains Mono, monospace"
+          fontSize="11"
           textAnchor="end"
         >
-          00:12 / 00:30
+          00:02:12
         </text>
-        <line x1="26" y1="292" x2="358" y2="292" stroke="rgba(255,255,255,0.06)" />
+        <line x1="26" y1="294" x2="358" y2="294" stroke="rgba(255,255,255,0.06)" />
 
-        <text x="44" y="313" fill="#6f748a" fontSize="8" fontFamily="ui-monospace, monospace">
+        <text x="42" y="318" fill="#a8adc4" fontSize="11" fontFamily="JetBrains Mono, monospace">
           V1
         </text>
-        <text x="44" y="333" fill="#6f748a" fontSize="8" fontFamily="ui-monospace, monospace">
+        <text x="42" y="340" fill="#a8adc4" fontSize="11" fontFamily="JetBrains Mono, monospace">
           V2
         </text>
-        <text x="44" y="353" fill="#6f748a" fontSize="8" fontFamily="ui-monospace, monospace">
+        <text x="42" y="364" fill="#a8adc4" fontSize="11" fontFamily="JetBrains Mono, monospace">
           A1
         </text>
 
-        <rect x="82" y="302" width="106" height="16" rx="5" fill="url(#qs-blue)" opacity="0.85" />
-        <rect x="194" y="302" width="58" height="16" rx="5" fill="url(#qs-lilac)" opacity="0.45" />
-        <rect x="258" y="302" width="18" height="16" rx="5" fill="rgba(255,255,255,0.12)" />
-        <rect x="82" y="322" width="62" height="16" rx="5" fill="url(#qs-warm)" opacity="0.6" />
-        <rect x="150" y="322" width="88" height="16" rx="5" fill="rgba(255,255,255,0.1)" />
+        <rect x="76" y="305" width="112" height="17" rx="5" fill="url(#qs-blue)" opacity="0.9" />
+        <rect x="194" y="305" width="60" height="17" rx="5" fill="url(#qs-lilac)" opacity="0.6" />
+        <rect x="260" y="305" width="70" height="17" rx="5" fill="rgba(255,255,255,0.16)" />
+        <rect x="76" y="327" width="62" height="15" rx="4" fill="url(#qs-warm)" opacity="0.7" />
+        <rect x="144" y="327" width="96" height="15" rx="4" fill="rgba(255,255,255,0.13)" />
 
-        <path
-          d={waveform}
-          stroke="#8b9dff"
-          strokeOpacity="0.55"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
+        <g transform="translate(-6, -2)">
+          <path
+            d={waveform}
+            stroke="#8b9dff"
+            strokeOpacity="0.65"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </g>
 
-        <line x1="82" y1="372" x2="330" y2="372" stroke="rgba(255,255,255,0.06)" />
-        <line x1="82" y1="372" x2="82" y2="377" stroke="rgba(255,255,255,0.16)" />
-        <line x1="164" y1="372" x2="164" y2="377" stroke="rgba(255,255,255,0.16)" />
-        <line x1="246" y1="372" x2="246" y2="377" stroke="rgba(255,255,255,0.16)" />
-        <line x1="328" y1="372" x2="328" y2="377" stroke="rgba(255,255,255,0.16)" />
-        <text x="82" y="390" fill="#5f6478" fontSize="7" textAnchor="middle">
+        <line x1="76" y1="374" x2="330" y2="374" stroke="rgba(255,255,255,0.08)" />
+        <line x1="76" y1="374" x2="76" y2="379" stroke="rgba(255,255,255,0.22)" />
+        <line x1="163" y1="374" x2="163" y2="379" stroke="rgba(255,255,255,0.22)" />
+        <line x1="250" y1="374" x2="250" y2="379" stroke="rgba(255,255,255,0.22)" />
+        <text
+          x="76"
+          y="395"
+          fill="#a8adc4"
+          fontSize="10.5"
+          fontFamily="JetBrains Mono, monospace"
+          textAnchor="middle"
+        >
           0s
         </text>
-        <text x="164" y="390" fill="#5f6478" fontSize="7" textAnchor="middle">
-          10s
+        <text
+          x="163"
+          y="395"
+          fill="#a8adc4"
+          fontSize="10.5"
+          fontFamily="JetBrains Mono, monospace"
+          textAnchor="middle"
+        >
+          1.5s
         </text>
-        <text x="246" y="390" fill="#5f6478" fontSize="7" textAnchor="middle">
-          20s
-        </text>
-        <text x="328" y="390" fill="#5f6478" fontSize="7" textAnchor="middle">
-          30s
+        <text
+          x="250"
+          y="395"
+          fill="#a8adc4"
+          fontSize="10.5"
+          fontFamily="JetBrains Mono, monospace"
+          textAnchor="middle"
+        >
+          3s
         </text>
 
         <g className="art-playhead">
-          <circle cx="238" cy="294" r="8" fill="rgba(255,255,255,0.12)" />
-          <circle cx="238" cy="294" r="3.5" fill="#ffffff" />
-          <line x1="238" y1="298" x2="238" y2="364" stroke="rgba(255,255,255,0.85)" />
+          <line x1="238" y1="296" x2="238" y2="372" stroke="#ff5a2b" strokeWidth="1.8" />
+          <rect x="232" y="290" width="12" height="9" rx="2" fill="#ff5a2b" />
         </g>
 
         {/* film strip */}
@@ -256,22 +264,22 @@ function QuickStartArt() {
             fill="#0f0f17"
             stroke="rgba(255,255,255,0.12)"
           />
-          <rect x="399" y="42" width="4" height="10" rx="2" fill="rgba(255,255,255,0.1)" />
-          <rect x="399" y="64" width="4" height="10" rx="2" fill="rgba(255,255,255,0.1)" />
-          <rect x="399" y="86" width="4" height="10" rx="2" fill="rgba(255,255,255,0.1)" />
-          <rect x="399" y="108" width="4" height="10" rx="2" fill="rgba(255,255,255,0.1)" />
-          <rect x="399" y="130" width="4" height="10" rx="2" fill="rgba(255,255,255,0.1)" />
-          <rect x="399" y="152" width="4" height="10" rx="2" fill="rgba(255,255,255,0.1)" />
-          <rect x="399" y="174" width="4" height="10" rx="2" fill="rgba(255,255,255,0.1)" />
-          <rect x="399" y="196" width="4" height="10" rx="2" fill="rgba(255,255,255,0.1)" />
-          <rect x="467" y="42" width="4" height="10" rx="2" fill="rgba(255,255,255,0.1)" />
-          <rect x="467" y="64" width="4" height="10" rx="2" fill="rgba(255,255,255,0.1)" />
-          <rect x="467" y="86" width="4" height="10" rx="2" fill="rgba(255,255,255,0.1)" />
-          <rect x="467" y="108" width="4" height="10" rx="2" fill="rgba(255,255,255,0.1)" />
-          <rect x="467" y="130" width="4" height="10" rx="2" fill="rgba(255,255,255,0.1)" />
-          <rect x="467" y="152" width="4" height="10" rx="2" fill="rgba(255,255,255,0.1)" />
-          <rect x="467" y="174" width="4" height="10" rx="2" fill="rgba(255,255,255,0.1)" />
-          <rect x="467" y="196" width="4" height="10" rx="2" fill="rgba(255,255,255,0.1)" />
+          <rect x="399" y="42" width="4" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
+          <rect x="399" y="64" width="4" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
+          <rect x="399" y="86" width="4" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
+          <rect x="399" y="108" width="4" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
+          <rect x="399" y="130" width="4" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
+          <rect x="399" y="152" width="4" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
+          <rect x="399" y="174" width="4" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
+          <rect x="399" y="196" width="4" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
+          <rect x="467" y="42" width="4" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
+          <rect x="467" y="64" width="4" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
+          <rect x="467" y="86" width="4" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
+          <rect x="467" y="108" width="4" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
+          <rect x="467" y="130" width="4" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
+          <rect x="467" y="152" width="4" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
+          <rect x="467" y="174" width="4" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
+          <rect x="467" y="196" width="4" height="10" rx="2" fill="rgba(255,255,255,0.12)" />
 
           <rect x="411" y="46" width="48" height="36" rx="4" fill="url(#qs-blue)" opacity="0.85" />
           <path d="M431 56.5 444 64 431 71.5z" fill="#0d0d14" opacity="0.75" />
@@ -299,7 +307,7 @@ function QuickStartArt() {
         <path
           className="art-dash"
           d="M358 128C372 128 378 118 392 118"
-          stroke="rgba(255,255,255,0.2)"
+          stroke="rgba(255,255,255,0.24)"
           strokeDasharray="4 6"
         />
 
@@ -314,15 +322,9 @@ function QuickStartArt() {
             fill="#12121c"
             stroke="rgba(255,255,255,0.14)"
           />
-          <circle cx="400" cy="266" r="3" fill="#4ade9d" />
-          <text
-            x="410"
-            y="269"
-            fill="#cfd5ea"
-            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-            fontSize="8"
-          >
-            60 fps · 1080p
+          <circle cx="400" cy="266" r="3.5" fill="#4ade9d" />
+          <text x="411" y="270" fill="#e3e6f5" fontFamily="JetBrains Mono, monospace" fontSize="11">
+            30 fps · 1080p
           </text>
         </g>
 
@@ -331,7 +333,7 @@ function QuickStartArt() {
             x="384"
             y="292"
             width="166"
-            height="44"
+            height="46"
             rx="10"
             fill="#12121c"
             stroke="rgba(255,255,255,0.14)"
@@ -339,27 +341,27 @@ function QuickStartArt() {
           <text
             x="398"
             y="311"
-            fill="#cfd5ea"
-            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-            fontSize="8.5"
+            fill="#e3e6f5"
+            fontFamily="JetBrains Mono, monospace"
+            fontSize="10.5"
           >
-            render( &lt;Title /&gt; )
+            render(&lt;Title /&gt;)
           </text>
           <text
             x="398"
-            y="326"
-            fill="#6f748a"
-            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-            fontSize="8"
+            y="328"
+            fill="#a8adc4"
+            fontFamily="JetBrains Mono, monospace"
+            fontSize="10.5"
           >
-            → out/video.mp4
+            out/video.mp4
           </text>
         </g>
 
         <g className="art-float">
           <rect
             x="384"
-            y="346"
+            y="348"
             width="150"
             height="48"
             rx="10"
@@ -368,15 +370,15 @@ function QuickStartArt() {
           />
           <text
             x="398"
-            y="365"
-            fill="#8f93a8"
-            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-            fontSize="8"
+            y="367"
+            fill="#cfd3e6"
+            fontFamily="JetBrains Mono, monospace"
+            fontSize="10.5"
           >
             Rendering · 72%
           </text>
-          <rect x="398" y="374" width="122" height="4" rx="2" fill="rgba(255,255,255,0.1)" />
-          <rect x="398" y="374" width="88" height="4" rx="2" fill="url(#qs-warm)" />
+          <rect x="398" y="376" width="122" height="5" rx="2.5" fill="rgba(255,255,255,0.1)" />
+          <rect x="398" y="376" width="88" height="5" rx="2.5" fill="url(#qs-warm)" />
         </g>
 
         <path
@@ -403,8 +405,34 @@ function QuickStartArt() {
 }
 
 export function GetStarted() {
+  const [pm, setPm] = useState(0);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const onPmKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    let next = pm;
+    switch (event.key) {
+      case "ArrowRight":
+        next = (pm + 1) % packageManagers.length;
+        break;
+      case "ArrowLeft":
+        next = (pm - 1 + packageManagers.length) % packageManagers.length;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = packageManagers.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    setPm(next);
+    tabRefs.current[next]?.focus();
+  };
+
   return (
-    <section className="section" id="start">
+    <section className="section start-section" id="start">
       <div className="container">
         <Reveal>
           <div className="cta">
@@ -416,24 +444,56 @@ export function GetStarted() {
                 </span>
                 <h2 className="cta-title">一行命令，开启创作</h2>
                 <p className="cta-lead">
-                  确认已安装 Node.js，然后在终端里运行下面的命令。剩下的交给脚手架和你的第一个
-                  Composition。
+                  确认已安装 Node.js（建议
+                  20+），选择你常用的包管理器，在终端运行下面的命令即可创建第一个 Composition。
                 </p>
 
                 <div className="cta-terminal">
-                  <div className="cta-terminal-bar" aria-hidden="true">
-                    <span className="dot dot-red" />
-                    <span className="dot dot-amber" />
-                    <span className="dot dot-green" />
-                    <span className="cta-terminal-name">zsh — remotion</span>
+                  <div className="cta-terminal-bar">
+                    <div
+                      className="pm-tabs"
+                      role="tablist"
+                      aria-label="选择包管理器"
+                      onKeyDown={onPmKeyDown}
+                    >
+                      {packageManagers.map((item, index) => (
+                        <button
+                          key={item.key}
+                          ref={(node) => {
+                            tabRefs.current[index] = node;
+                          }}
+                          type="button"
+                          role="tab"
+                          id={`pm-tab-${item.key}`}
+                          aria-selected={pm === index}
+                          aria-controls={`pm-panel-${item.key}`}
+                          tabIndex={pm === index ? 0 : -1}
+                          className={`pm-tab ${pm === index ? "is-active" : ""}`}
+                          onClick={() => setPm(index)}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="cta-terminal-meta">create-video</span>
                   </div>
-                  <div className="cta-command">
-                    <span className="hero-prompt" aria-hidden="true">
-                      $
-                    </span>
-                    <code>npx create-video@latest</code>
-                    <CopyButton value="npx create-video@latest" />
-                  </div>
+                  {packageManagers.map((item, index) => (
+                    <div
+                      key={item.key}
+                      id={`pm-panel-${item.key}`}
+                      role="tabpanel"
+                      aria-labelledby={`pm-tab-${item.key}`}
+                      hidden={pm !== index}
+                    >
+                      <div className="cta-command">
+                        <span className="hero-prompt" aria-hidden="true">
+                          $
+                        </span>
+                        <code>{item.command}</code>
+                        <CopyButton value={item.command} />
+                      </div>
+                    </div>
+                  ))}
                 </div>
 
                 <div className="cta-links">
@@ -445,12 +505,12 @@ export function GetStarted() {
                     API 参考
                     <span className="sr-only">（新标签页打开）</span>
                   </a>
-                  <a href="https://www.remotion.dev/" target="_blank" rel="noreferrer">
-                    在线试用 Studio
+                  <a href="https://www.remotion.dev/docs/studio" target="_blank" rel="noreferrer">
+                    Studio 文档
                     <span className="sr-only">（新标签页打开）</span>
                   </a>
                   <a href="https://remotion.media" target="_blank" rel="noreferrer">
-                    免费素材 remotion.media
+                    素材库 remotion.media
                     <span className="sr-only">（新标签页打开）</span>
                   </a>
                   <a href="https://remotion.dev/discord" target="_blank" rel="noreferrer">

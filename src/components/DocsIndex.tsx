@@ -1,70 +1,176 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { CloseIcon, SearchIcon } from "./Icons";
 import { Reveal } from "./Reveal";
 
-const groups = [
+type DocLink = {
+  label: string;
+  href: string;
+  keywords: string;
+};
+
+const groups: { title: string; links: DocLink[] }[] = [
   {
     title: "快速上手",
     links: [
-      { label: "安装", href: "https://remotion.dev/docs" },
-      { label: "你的第一个视频", href: "https://remotion.dev/docs/your-first-video" },
-      { label: "Agent Skills", href: "https://www.remotion.dev/docs/agents/skills" },
-      { label: "模板", href: "https://remotion.dev/templates" },
+      { label: "安装", href: "https://remotion.dev/docs", keywords: "install 安装 入门 环境 node" },
+      {
+        label: "你的第一个视频",
+        href: "https://remotion.dev/docs/your-first-video",
+        keywords: "first video tutorial 教程 新手 composition",
+      },
+      {
+        label: "Agent Skills",
+        href: "https://www.remotion.dev/docs/agents/skills",
+        keywords: "ai agent skill claude chatgpt 智能体 技能",
+      },
+      {
+        label: "模板",
+        href: "https://remotion.dev/templates",
+        keywords: "template 模板 脚手架 起步",
+      },
     ],
   },
   {
     title: "制作视频",
     links: [
-      { label: "元素", href: "https://remotion.dev/elements" },
-      { label: "特效", href: "https://remotion.dev/effects" },
-      { label: "转场", href: "https://remotion.dev/transitions" },
-      { label: "音效", href: "https://remotion.dev/docs/sfx" },
-      { label: "字幕", href: "https://remotion.dev/docs/captions" },
-      { label: "字体", href: "https://remotion.dev/docs/fonts" },
-      { label: "调色", href: "https://remotion.dev/docs/color-correction" },
-      { label: "形状", href: "https://remotion.dev/docs/shapes" },
+      { label: "元素", href: "https://remotion.dev/elements", keywords: "elements 元素 素材 组件" },
+      {
+        label: "特效",
+        href: "https://remotion.dev/effects",
+        keywords: "effects 特效 shader 着色器 滤镜",
+      },
+      {
+        label: "转场",
+        href: "https://remotion.dev/transitions",
+        keywords: "transition 转场 切换 过渡",
+      },
+      {
+        label: "音效",
+        href: "https://remotion.dev/docs/sfx",
+        keywords: "sfx audio sound 音效 声音 音频",
+      },
+      {
+        label: "字幕",
+        href: "https://remotion.dev/docs/captions",
+        keywords: "caption subtitle srt 字幕",
+      },
+      {
+        label: "字体",
+        href: "https://remotion.dev/docs/fonts",
+        keywords: "font 字体 文字 typography",
+      },
+      {
+        label: "调色",
+        href: "https://remotion.dev/docs/color-correction",
+        keywords: "color 调色 色彩 饱和度 亮度",
+      },
+      {
+        label: "形状",
+        href: "https://remotion.dev/docs/shapes",
+        keywords: "shape svg 形状 矢量 图形",
+      },
     ],
   },
   {
     title: "渲染",
     links: [
-      { label: "Node.js API", href: "https://www.remotion.dev/docs/ssr" },
-      { label: "Lambda", href: "https://www.remotion.dev/docs/lambda" },
-      { label: "Vercel", href: "https://www.remotion.dev/docs/vercel-sandbox" },
-      { label: "客户端渲染", href: "https://www.remotion.dev/docs/client-side-rendering/" },
-      { label: "方案对比", href: "https://remotion.dev/docs/compare-ssr" },
+      {
+        label: "Node.js API",
+        href: "https://www.remotion.dev/docs/ssr",
+        keywords: "node renderMedia ssr 服务端 渲染 api",
+      },
+      {
+        label: "Lambda",
+        href: "https://www.remotion.dev/docs/lambda",
+        keywords: "aws lambda serverless 云函数 并发",
+      },
+      {
+        label: "Vercel",
+        href: "https://www.remotion.dev/docs/vercel-sandbox",
+        keywords: "vercel sandbox 部署 托管",
+      },
+      {
+        label: "客户端渲染",
+        href: "https://www.remotion.dev/docs/client-side-rendering/",
+        keywords: "client browser 浏览器 前端 渲染",
+      },
+      {
+        label: "方案对比",
+        href: "https://remotion.dev/docs/compare-ssr",
+        keywords: "compare 对比 选型 渲染方案",
+      },
     ],
   },
   {
     title: "构建应用",
     links: [
-      { label: "Player", href: "https://remotion.dev/docs/player" },
-      { label: "编辑器模板", href: "https://remotion.dev/editor-starter" },
-      { label: "Mediabunny", href: "https://remotion.dev/docs/mediabunny" },
-      { label: "SDK（即将推出）", href: "https://remotion.dev/docs/sdk" },
+      {
+        label: "Player",
+        href: "https://www.remotion.dev/docs/player",
+        keywords: "player 播放器 嵌入 预览",
+      },
+      {
+        label: "编辑器模板",
+        href: "https://remotion.dev/editor-starter",
+        keywords: "editor starter 编辑器 时间线 模板",
+      },
+      {
+        label: "Mediabunny",
+        href: "https://remotion.dev/docs/mediabunny",
+        keywords: "mediabunny 编解码 封装 webcodecs 视频处理",
+      },
+      {
+        label: "SDK（即将推出）",
+        href: "https://www.remotion.dev/docs/sdk",
+        keywords: "sdk 开发包 客户端 api",
+      },
     ],
   },
   {
     title: "社区",
     links: [
-      { label: "Discord", href: "https://remotion.dev/discord" },
-      { label: "专家", href: "https://remotion.dev/experts" },
-      { label: "资源", href: "https://remotion.dev/resources" },
-      { label: "参与贡献", href: "https://remotion.dev/contributing" },
+      { label: "Discord", href: "https://remotion.dev/discord", keywords: "discord 社区 聊天 群" },
+      { label: "专家", href: "https://remotion.dev/experts", keywords: "experts 专家 顾问 外包" },
+      { label: "资源", href: "https://remotion.dev/resources", keywords: "resources 资源 学习" },
+      {
+        label: "参与贡献",
+        href: "https://remotion.dev/contributing",
+        keywords: "contributing 贡献 开源 pr",
+      },
     ],
   },
   {
     title: "商业与帮助",
     links: [
-      { label: "许可证", href: "https://remotion.dev/license" },
-      { label: "商店", href: "https://www.remotion.dev/store" },
-      { label: "展示", href: "https://remotion.dev/showcase" },
-      { label: "关于 Remotion", href: "https://remotion.dev/about" },
-      { label: "支持", href: "https://remotion.dev/support" },
-      { label: "搜索", href: "https://remotion.dev/search" },
-      { label: "问 AI", href: "https://remotion.dev/ai" },
-      { label: "GitHub Issues", href: "https://github.com/remotion-dev/remotion/issues" },
+      {
+        label: "许可证",
+        href: "https://remotion.dev/license",
+        keywords: "license 许可证 授权 商业",
+      },
+      { label: "商店", href: "https://www.remotion.dev/store", keywords: "store 商店 购买 许可" },
+      {
+        label: "展示",
+        href: "https://www.remotion.dev/showcase",
+        keywords: "showcase 展示 案例 作品",
+      },
+      {
+        label: "关于 Remotion",
+        href: "https://remotion.dev/about",
+        keywords: "about 关于 团队 公司",
+      },
+      { label: "支持", href: "https://remotion.dev/support", keywords: "support 支持 帮助 工单" },
+      { label: "搜索", href: "https://www.remotion.dev/search", keywords: "search 搜索 查找" },
+      { label: "问 AI", href: "https://www.remotion.dev/ai", keywords: "ai 问答 llm 智能问答 问" },
+      {
+        label: "GitHub Issues",
+        href: "https://github.com/remotion-dev/remotion/issues",
+        keywords: "github issue bug 问题 反馈",
+      },
     ],
   },
 ];
+
+const totalCount = groups.reduce((sum, g) => sum + g.links.length, 0);
 
 const socials = [
   { label: "X", href: "https://x.com/remotion" },
@@ -73,62 +179,205 @@ const socials = [
   { label: "LinkedIn", href: "https://linkedin.com/company/remotion" },
 ];
 
+function HighlightedLabel({ label, query }: { label: string; query: string }) {
+  const q = query.trim();
+  if (!q) return <span>{label}</span>;
+  const idx = label.toLowerCase().indexOf(q.toLowerCase());
+  if (idx === -1) return <span>{label}</span>;
+  const out: ReactNode[] = [
+    <span key="pre">{label.slice(0, idx)}</span>,
+    <mark key="hit" className="docs-mark">
+      {label.slice(idx, idx + q.length)}
+    </mark>,
+    <span key="post">{label.slice(idx + q.length)}</span>,
+  ];
+  return <span>{out}</span>;
+}
+
 export function DocsIndex() {
+  const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const q = query.trim().toLowerCase();
+
+  const filtered = useMemo(() => {
+    return groups
+      .map((group, gi) => ({
+        title: group.title,
+        gi,
+        originalCount: group.links.length,
+        links: q
+          ? group.links.filter((link) => `${link.label} ${link.keywords}`.toLowerCase().includes(q))
+          : group.links,
+      }))
+      .filter((group) => group.links.length > 0);
+  }, [q]);
+
+  const visibleCount = filtered.reduce((sum, g) => sum + g.links.length, 0);
+
   return (
     <section className="section section-paper docs" id="docs">
       <div className="container docs-layout">
-        <Reveal className="docs-intro">
-          <span className="eyebrow">
-            <em>04</em>文档索引
-          </span>
-          <h2 className="section-title">
-            1,200 页文档，
-            <br />
-            从这里进去
-          </h2>
-          <p className="section-lead">官方文档按主题分成几条主线，挑你当前要做的事往下看就行。</p>
+        <div className="docs-intro">
+          <Reveal>
+            <span className="eyebrow">
+              <em>04</em>文档索引
+            </span>
+            <h2 className="section-title">
+              1,200 页文档，
+              <br />
+              从这里进去
+            </h2>
+            <p className="section-lead">
+              官方文档按主题分成几条主线；输入关键词快速筛选，或直接前往完整文档库检索。
+            </p>
 
-          <div className="docs-social">
-            <span>关注 Remotion</span>
-            {socials.map((social) => (
-              <a key={social.href} href={social.href} target="_blank" rel="noreferrer">
-                {social.label}
-                <span className="sr-only">（新标签页打开）</span>
-              </a>
-            ))}
-          </div>
+            <div className="docs-search" role="search">
+              <SearchIcon size={16} className="docs-search-icon" />
+              <input
+                ref={inputRef}
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    setQuery("");
+                  }
+                }}
+                placeholder="搜索：字幕、Lambda、转场…"
+                aria-label="搜索文档索引"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  className="docs-search-clear"
+                  onClick={() => {
+                    setQuery("");
+                    inputRef.current?.focus();
+                  }}
+                  aria-label="清空搜索"
+                >
+                  <CloseIcon size={14} />
+                </button>
+              ) : (
+                <kbd className="docs-search-kbd" aria-hidden="true">
+                  ⌘K
+                </kbd>
+              )}
+            </div>
 
-          <p className="docs-stamp" aria-hidden="true">
-            INDEX · 1200+ PAGES
-          </p>
-        </Reveal>
+            <p className="docs-status" role="status" aria-live="polite">
+              {q ? (
+                <>
+                  匹配 <strong>{visibleCount}</strong> 个条目
+                  <span>（共 {totalCount} 个精选入口）</span>
+                </>
+              ) : (
+                <>
+                  共 <strong>{totalCount}</strong> 个精选入口
+                  <span>· 支持按功能别名检索</span>
+                </>
+              )}
+            </p>
+
+            <div className="docs-social">
+              <span>关注 Remotion</span>
+              <div className="docs-social-links">
+                {socials.map((social) => (
+                  <a key={social.href} href={social.href} target="_blank" rel="noreferrer">
+                    {social.label}
+                    <span className="sr-only">（新标签页打开）</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div className="docs-help-card">
+              <p className="docs-help-title">找不到答案？</p>
+              <p className="docs-help-text">
+                让文档 AI 直接回答代码问题，或到 Issues 查看已知缺陷。
+              </p>
+              <div className="docs-help-links">
+                <a href="https://remotion.dev/ai" target="_blank" rel="noreferrer">
+                  问 AI 助手
+                  <span className="sr-only">（新标签页打开）</span>
+                </a>
+                <a
+                  href="https://github.com/remotion-dev/remotion/issues"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  GitHub Issues
+                  <span className="sr-only">（新标签页打开）</span>
+                </a>
+              </div>
+            </div>
+          </Reveal>
+        </div>
 
         <div className="docs-groups">
-          {groups.map((group, index) => (
-            <Reveal key={group.title} className="docs-row" delay={index * 60}>
-              <section className="docs-group" aria-labelledby={`docs-title-${index}`}>
+          {filtered.length > 0 ? (
+            filtered.map((group) => (
+              <section
+                className="docs-group"
+                key={group.title}
+                aria-labelledby={`docs-title-${group.gi}`}
+              >
                 <header className="docs-group-head">
-                  <span className="docs-group-no">{String(index + 1).padStart(2, "0")}</span>
-                  <h3 id={`docs-title-${index}`} className="docs-group-title">
+                  <span className="docs-group-no">{String(group.gi + 1).padStart(2, "0")}</span>
+                  <h3 id={`docs-title-${group.gi}`} className="docs-group-title">
                     {group.title}
                   </h3>
                   <span className="docs-count" aria-label={`${group.links.length} 个条目`}>
                     {String(group.links.length).padStart(2, "0")}
+                    {q && group.links.length !== group.originalCount
+                      ? ` / ${group.originalCount}`
+                      : ""}
                   </span>
                 </header>
                 <ul className="docs-list">
                   {group.links.map((link) => (
                     <li key={link.href}>
                       <a className="docs-link" href={link.href} target="_blank" rel="noreferrer">
-                        <span>{link.label}</span>
+                        <HighlightedLabel label={link.label} query={query} />
                         <span className="sr-only">（新标签页打开）</span>
                       </a>
                     </li>
                   ))}
                 </ul>
               </section>
-            </Reveal>
-          ))}
+            ))
+          ) : (
+            <div className="docs-empty">
+              <p className="docs-empty-title">索引里没有直接匹配「{query}」的条目</p>
+              <p className="docs-empty-body">
+                1,200 多页文档包含大量细分
+                API，可以换更短的关键词（如「音频」「渲染」），或到官方全文搜索查找。
+              </p>
+              <a
+                href="https://remotion.dev/search"
+                target="_blank"
+                rel="noreferrer"
+                className="docs-empty-link"
+              >
+                前往官方文档搜索
+                <span className="sr-only">（新标签页打开）</span>
+              </a>
+            </div>
+          )}
+          {filtered.length > 0 ? <span className="sr-only">{visibleCount} 个可见条目</span> : null}
         </div>
       </div>
     </section>

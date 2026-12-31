@@ -16,8 +16,6 @@ export function Nav() {
   const headerRef = useRef<HTMLElement | null>(null);
   const progressRef = useRef<HTMLSpanElement | null>(null);
 
-  // Only read scroll position once per frame, and stop tracking the active
-  // section with layout reads: an IntersectionObserver handles that instead.
   useEffect(() => {
     let frame = 0;
 
@@ -26,7 +24,6 @@ export function Nav() {
       const y = window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
-      // Write the progress bar directly so scrolling does not re-render the nav.
       if (progressRef.current) {
         progressRef.current.style.transform = `scaleX(${ratio})`;
       }
@@ -37,9 +34,7 @@ export function Nav() {
     };
 
     const onScroll = () => {
-      if (frame) {
-        return;
-      }
+      if (frame) return;
       frame = window.requestAnimationFrame(update);
     };
 
@@ -47,23 +42,18 @@ export function Nav() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
-      if (frame) {
-        window.cancelAnimationFrame(frame);
-      }
+      if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);
 
   useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") {
-      return;
-    }
+    if (typeof IntersectionObserver === "undefined") return;
 
     const sections = links
       .map((link) => document.getElementById(link.href.slice(1)))
       .filter((section): section is HTMLElement => section !== null);
 
     const visible = new Set<string>();
-
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -76,22 +66,15 @@ export function Nav() {
         const first = links.find((link) => visible.has(link.href.slice(1)));
         setActive(first ? first.href : "");
       },
-      { rootMargin: "-45% 0px -50% 0px" },
+      { rootMargin: "-30% 0px -55% 0px" },
     );
 
-    for (const section of sections) {
-      observer.observe(section);
-    }
-
+    for (const section of sections) observer.observe(section);
     return () => observer.disconnect();
   }, []);
 
-  // Close the mobile menu on Escape, outside taps, hash navigation and when
-  // the layout switches to the desktop nav.
   useEffect(() => {
-    if (!open) {
-      return;
-    }
+    if (!open) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -109,9 +92,7 @@ export function Nav() {
 
     const desktop = window.matchMedia("(min-width: 900px)");
     const onViewportChange = (event: MediaQueryListEvent) => {
-      if (event.matches) {
-        setOpen(false);
-      }
+      if (event.matches) setOpen(false);
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -158,7 +139,7 @@ export function Nav() {
             target="_blank"
             rel="noreferrer"
             className="icon-btn"
-            aria-label="GitHub 仓库（新标签页打开）"
+            aria-label="GitHub（新标签页打开）"
           >
             <GitHubIcon size={18} />
           </a>
@@ -180,19 +161,40 @@ export function Nav() {
 
       {open ? (
         <nav className="mobile-menu" id="mobile-menu" aria-label="移动端导航">
-          {links.map((link) => (
+          <div className="mobile-menu-grid">
+            {links.map((link, i) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className={`mobile-link ${active === link.href ? "is-active" : ""}`}
+                onClick={() => setOpen(false)}
+              >
+                <span className="mobile-link-no" aria-hidden="true">
+                  0{i + 1}
+                </span>
+                {link.label}
+              </a>
+            ))}
+          </div>
+          <div className="mobile-menu-foot">
             <a
-              key={link.href}
-              href={link.href}
-              className={`mobile-link ${active === link.href ? "is-active" : ""}`}
+              href="https://github.com/remotion-dev/remotion"
+              target="_blank"
+              rel="noreferrer"
+              className="mobile-menu-gh"
+            >
+              <GitHubIcon size={15} />
+              GitHub
+              <span className="sr-only">（新标签页打开）</span>
+            </a>
+            <a
+              href="#start"
+              className="btn btn-primary btn-sm mobile-menu-cta"
               onClick={() => setOpen(false)}
             >
-              {link.label}
+              立即开始
             </a>
-          ))}
-          <a href="#start" className="mobile-link" onClick={() => setOpen(false)}>
-            开始使用
-          </a>
+          </div>
         </nav>
       ) : null}
     </header>

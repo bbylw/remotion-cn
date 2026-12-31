@@ -48,14 +48,15 @@ export function Footer() {
             <p className="footer-text">
               用 React 制作视频的框架。视频即代码：可复用、可自动化、可 review。
             </p>
-            <p className="footer-source">
-              本站内容跟随{" "}
-              <a href="https://github.com/remotion-dev/remotion" target="_blank" rel="noreferrer">
-                remotion-dev/remotion
-                <span className="sr-only">（新标签页打开）</span>
-              </a>{" "}
-              更新。
-            </p>
+            <a
+              href="https://github.com/remotion-dev/remotion"
+              target="_blank"
+              rel="noreferrer"
+              className="footer-repo-link"
+            >
+              remotion-dev/remotion
+              <span className="sr-only">（新标签页打开）</span>
+            </a>
           </div>
 
           {columns.map((column) => (
@@ -83,10 +84,6 @@ export function Footer() {
           <a href="#top" className="back-top">
             回到顶部
           </a>
-        </div>
-
-        <div className="footer-word" aria-hidden="true">
-          REMOTION
         </div>
       </div>
     </footer>

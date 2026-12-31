@@ -11,22 +11,6 @@ const strokeProps = {
   strokeLinejoin: "round" as const,
 };
 
-export function ArrowRightIcon({ size = 16, className }: IconProps) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      {...strokeProps}
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M5 12h14" />
-      <path d="m12 5 7 7-7 7" />
-    </svg>
-  );
-}
-
 export function GitHubIcon({ size = 16, className }: IconProps) {
   return (
     <svg
@@ -249,7 +233,23 @@ export function PlayIcon({ size = 16, className }: IconProps) {
   );
 }
 
-export function ExternalIcon({ size = 16, className }: IconProps) {
+export function PauseIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="6" y="4.5" width="4" height="15" rx="1.2" />
+      <rect x="14" y="4.5" width="4" height="15" rx="1.2" />
+    </svg>
+  );
+}
+
+export function SearchIcon({ size = 16, className }: IconProps) {
   return (
     <svg
       width={size}
@@ -259,9 +259,24 @@ export function ExternalIcon({ size = 16, className }: IconProps) {
       className={className}
       aria-hidden="true"
     >
-      <path d="M14 4h6v6" />
-      <path d="M20 4 11 13" />
-      <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
+      <circle cx="11" cy="11" r="7" />
+      <path d="m16.5 16.5 4 4" />
+    </svg>
+  );
+}
+
+export function ResetIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      {...strokeProps}
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" />
+      <path d="M3.5 4v4.5H8" />
     </svg>
   );
 }
