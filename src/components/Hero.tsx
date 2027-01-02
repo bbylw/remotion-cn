@@ -5,15 +5,19 @@ export function Hero() {
   return (
     <section className="hero" id="top">
       <div className="hero-aurora" aria-hidden="true" />
-      <div className="hero-grid-bg" aria-hidden="true" />
       <div className="container hero-grid">
         <div className="hero-copy">
-          <span className="pill">
-            <span className="pill-dot" aria-hidden="true" />
-            v4.0.553
-            <span className="pill-divider" aria-hidden="true" />
-            当前稳定版
-          </span>
+          <a
+            href="https://github.com/remotion-dev/remotion/releases"
+            target="_blank"
+            rel="noreferrer"
+            className="hero-release"
+          >
+            <span className="hero-release-ver">v4.0.553</span>
+            <span className="hero-release-divider" aria-hidden="true" />
+            <span>当前稳定版</span>
+            <span className="sr-only">（新标签页打开）</span>
+          </a>
 
           <p className="hero-kicker">Make videos programmatically.</p>
 
@@ -27,7 +31,7 @@ export function Hero() {
           <p className="hero-lead">
             Remotion 让你用 React 组件制作视频：交给智能体生成、在 Studio
             里像编辑器一样实时调整，或以代码精确计算每一帧。ChatGPT、Claude、Grok
-            都能直接上手，CSS、Canvas、SVG、WebGL 也全都能用。
+            都能直接上手，CSS、Canvas、SVG、WebGL 全部可用。
           </p>
 
           <div className="hero-actions">

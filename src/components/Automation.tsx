@@ -1,13 +1,8 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useInView, usePageVisible, useReducedMotion } from "../lib/hooks";
 import { clamp } from "../lib/motion";
 import { CheckIcon, GridIcon, MonitorIcon, PauseIcon, PlayIcon, ServerIcon } from "./Icons";
 import { Reveal } from "./Reveal";
-
-function prefersReducedNow() {
-  return (
-    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
 
 /* ---------- 01 · Design system theme switcher ---------- */
 
@@ -64,7 +59,7 @@ function DesignSystemVisual() {
           <span />
         </div>
         <div className="ds-screen-type">
-          <small>2026 BRAND FILM</small>
+          <small>BRAND FILM · v4</small>
           <strong>品牌视觉组件库</strong>
           <span className="ds-lower-third">
             <i />
@@ -94,16 +89,30 @@ const jobs = [
 ];
 
 function RenderQueueVisual() {
-  const [tick, setTick] = useState(() => (prefersReducedNow() ? 100 : 0));
-  const [running, setRunning] = useState(() => !prefersReducedNow());
+  const reduced = useReducedMotion();
+  const queueRef = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(queueRef, { once: true, threshold: 0.25 });
+  const [tick, setTick] = useState(() => (reduced ? 100 : 0));
+  const [running, setRunning] = useState(false);
 
   useEffect(() => {
-    if (!running) return;
+    if (reduced) {
+      setTick(100);
+      setRunning(false);
+      return;
+    }
+    if (inView) {
+      setRunning(true);
+    }
+  }, [inView, reduced]);
+
+  useEffect(() => {
+    if (!running || reduced) return;
     const timer = window.setInterval(() => {
       setTick((t) => Math.min(100, t + 2.4));
     }, 60);
     return () => window.clearInterval(timer);
-  }, [running]);
+  }, [running, reduced]);
 
   useEffect(() => {
     if (running && tick >= 100) {
@@ -112,7 +121,7 @@ function RenderQueueVisual() {
   }, [tick, running]);
 
   return (
-    <div className="bento-visual queue-board">
+    <div ref={queueRef} className="bento-visual queue-board">
       <div className="queue-meta">
         <span className="queue-lambda">renderMedia · 并发 8</span>
         <span className="queue-sum">{running ? "渲染中" : "全部完成"}</span>
@@ -152,6 +161,11 @@ function RenderQueueVisual() {
           type="button"
           className="queue-run"
           onClick={() => {
+            if (reduced) {
+              setTick(100);
+              setRunning(false);
+              return;
+            }
             setTick(0);
             setRunning(true);
           }}
@@ -167,19 +181,23 @@ function RenderQueueVisual() {
 /* ---------- 03 · Embedded mini Player ---------- */
 
 function PlayerAppVisual() {
+  const reduced = useReducedMotion();
+  const pageVisible = usePageVisible();
+  const boardRef = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(boardRef, { threshold: 0.05 });
   const [t, setT] = useState(0);
-  const [playing, setPlaying] = useState(() => !prefersReducedNow());
-  const [pageVisible, setPageVisible] = useState(true);
+  const [playing, setPlaying] = useState(() => !reduced);
   const DUR = 4;
+  const FPS = 30;
 
   useEffect(() => {
-    const onVis = () => setPageVisible(!document.hidden);
-    document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
-  }, []);
+    if (reduced) {
+      setPlaying(false);
+    }
+  }, [reduced]);
 
   useEffect(() => {
-    if (!playing || !pageVisible) return;
+    if (!playing || !inView || !pageVisible) return;
     let raf = 0;
     let last = performance.now();
     const loop = (now: number) => {
@@ -190,7 +208,7 @@ function PlayerAppVisual() {
     };
     raf = window.requestAnimationFrame(loop);
     return () => window.cancelAnimationFrame(raf);
-  }, [playing, pageVisible]);
+  }, [playing, inView, pageVisible]);
 
   // Periodic values (0 at t=0 and t=4) so the loop has no seam.
   const phase = (t / DUR) * Math.PI * 2;
@@ -203,8 +221,12 @@ function PlayerAppVisual() {
     return Math.min(96, h);
   });
 
+  const frameNow = Math.min(DUR * FPS, Math.round(t * FPS));
+  const sec = Math.floor(frameNow / FPS);
+  const ff = String(frameNow % FPS).padStart(2, "0");
+
   return (
-    <div className="bento-visual player-board">
+    <div ref={boardRef} className="bento-visual player-board">
       <button
         type="button"
         className="player-stage-btn"
@@ -253,7 +275,7 @@ function PlayerAppVisual() {
           onChange={(e) => setT(Number(e.target.value))}
         />
         <span className="player-time">
-          00:0{Math.floor(t)} / 00:0{DUR}
+          00:0{sec}:{ff} / 00:0{DUR}:00
         </span>
       </div>
     </div>
@@ -297,7 +319,7 @@ export function Automation() {
             </article>
           </Reveal>
 
-          <Reveal className="bento-reveal" delay={80}>
+          <Reveal className="bento-reveal" delay={60}>
             <article className="bento-card">
               <div className="bento-top">
                 <span className="bento-icon bento-icon-warm">
@@ -317,7 +339,7 @@ export function Automation() {
             </article>
           </Reveal>
 
-          <Reveal className="bento-reveal" delay={160}>
+          <Reveal className="bento-reveal" delay={120}>
             <article className="bento-card">
               <div className="bento-top">
                 <span className="bento-icon bento-icon-mint">
@@ -330,7 +352,7 @@ export function Automation() {
               <h3 className="bento-title">应用程序</h3>
               <p className="bento-body">
                 用 Player 把视频嵌进网页，用 Editor Starter
-                搭出时间线编辑器，从一个小工具到复杂编辑器都是同一套 API。
+                搭出时间线编辑器，小工具到完整编辑器皆用同一套 API。
               </p>
               <PlayerAppVisual />
               <span className="bento-tag">Player · Editor Starter · SDK</span>

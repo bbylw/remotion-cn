@@ -1,5 +1,5 @@
 const TOKEN =
-  /(\/\/[^\n]*)|('[^'\n]*'|"[^"\n]*"|`[^`]*`)|(<\/?[A-Za-z][\w.-]*)|(import|from|export|const|let|return|await|async|function|new|type|interface|extends|true|false)\b|(\d+(?:\.\d+)?)\b/g;
+  /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('[^'\n]*'|"[^"\n]*"|`[^`]*`)|(<\/?[A-Za-z][\w.-]*)|(import|from|export|const|let|return|await|async|function|new|type|interface|extends|true|false)\b|(\d+(?:\.\d+)?)\b/g;
 
 const escapeHtml = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

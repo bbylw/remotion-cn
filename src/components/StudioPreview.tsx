@@ -1,15 +1,16 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
-  useId,
 } from "react";
-import { Easing, clamp, interpolate, spring } from "../lib/motion";
 import { highlight } from "../lib/highlight";
+import { useInView, usePageVisible, useReducedMotion } from "../lib/hooks";
+import { Easing, clamp, interpolate, spring } from "../lib/motion";
 import { CopyButton } from "./CopyButton";
 import { CodeIcon, PauseIcon, PlayIcon, SlidersIcon, SparklesIcon } from "./Icons";
 
@@ -23,10 +24,23 @@ const tabs = [
 ] as const;
 
 type TabKey = (typeof tabs)[number]["key"];
+type SceneNo = 1 | 2 | 3;
 
 type CodeRow = {
   text: string;
-  scene?: 1 | 2 | 3;
+  scene?: SceneNo;
+};
+
+const sceneStartFrames: Record<SceneNo, number> = {
+  1: 18,
+  2: 68,
+  3: 118,
+};
+
+const sceneNames: Record<SceneNo, string> = {
+  1: "片头 Intro",
+  2: "三模式 Modes",
+  3: "结尾 Outro",
 };
 
 const codeRows: CodeRow[] = [
@@ -48,7 +62,10 @@ const codeRows: CodeRow[] = [
   { text: "  const active = Math.floor((frame - 50) / 14) % 3;", scene: 2 },
   { text: "" },
   { text: "  // 结尾 Sequence：命令行滑入与光标闪烁", scene: 3 },
-  { text: "  const ctaIn = spring({ frame: frame - 114, fps, damping: 14 });", scene: 3 },
+  {
+    text: "  const ctaIn = spring({ frame: frame - 114, fps, config: { damping: 14 } });",
+    scene: 3,
+  },
   { text: "  const blink = Math.floor(frame / 7) % 2 === 0;", scene: 3 },
   { text: "" },
   { text: "  return (" },
@@ -59,7 +76,31 @@ const codeRows: CodeRow[] = [
   { text: "};" },
 ];
 
+const highlightedCodeRows = codeRows.map((row) => ({
+  ...row,
+  html: row.text.length > 0 ? highlight(row.text) : "&#8203;",
+}));
+
 const codeText = codeRows.map((row) => row.text).join("\n");
+
+const sceneRanges = ([1, 2, 3] as const).reduce(
+  (acc, s) => {
+    const indices = codeRows
+      .map((row, idx) => (row.scene === s ? idx + 1 : -1))
+      .filter((n) => n > 0);
+    acc[s] = `L${indices[0]}–${indices[indices.length - 1]}`;
+    return acc;
+  },
+  {} as Record<SceneNo, string>,
+);
+
+const sceneFirstIndex = ([1, 2, 3] as const).reduce(
+  (acc, s) => {
+    acc[s] = codeRows.findIndex((row) => row.scene === s);
+    return acc;
+  },
+  {} as Record<SceneNo, number>,
+);
 
 const agentPrompt = "做一个 5 秒产品片头：品牌弹簧字入场、三模式卡片轮次高亮、结尾给出安装命令。";
 
@@ -73,6 +114,13 @@ const waveBars = Array.from({ length: 96 }, (_, i) => {
   const v = Math.abs(Math.sin(i * 0.47) * 0.6 + Math.sin(i * 1.31) * 0.4);
   return 18 + Math.round(v * 82);
 });
+
+function formatTimecode(frame: number): string {
+  const clamped = Math.min(DURATION, Math.max(0, Math.floor(frame + 0.001)));
+  const sec = Math.floor(clamped / FPS);
+  const ff = String(clamped % FPS).padStart(2, "0");
+  return `00:0${sec}:${ff}`;
+}
 
 function BrandGlyph({ className = "", size = "16cqw" }: { className?: string; size?: string }) {
   const gid = useId();
@@ -107,14 +155,24 @@ function maskedChars(text: string, progress: (index: number) => number, gradient
     return (
       <span className={`sc-char-mask ${gradient ? "is-grad" : ""}`} key={`${ch}-${i}`}>
         <span className="sc-char" style={style}>
-          {ch === " " ? " " : ch}
+          {ch === " " ? "\u00a0" : ch}
         </span>
       </span>
     );
   });
 }
 
-function StudioCanvas({ frame, guides }: { frame: number; guides: boolean }) {
+function StudioCanvas({
+  frame,
+  guides,
+  playing,
+  onTogglePlay,
+}: {
+  frame: number;
+  guides: boolean;
+  playing: boolean;
+  onTogglePlay: () => void;
+}) {
   // Shared ambient light motion, all pure functions of frame.
   const orbX = Math.sin(frame / 32) * 7;
   const orbY = Math.cos(frame / 38) * 5;
@@ -299,34 +357,59 @@ function StudioCanvas({ frame, guides }: { frame: number; guides: boolean }) {
           <span className="sc-safe-box" />
         </div>
       ) : null}
+
+      <button
+        type="button"
+        className={`sc-hitarea ${playing ? "is-playing" : "is-paused"}`}
+        onClick={onTogglePlay}
+        aria-label={playing ? "暂停预览" : "播放预览"}
+        title={playing ? "点击暂停（空格）" : "点击播放（空格）"}
+      >
+        {!playing ? (
+          <span className="sc-paused-badge" aria-hidden="true">
+            <PlayIcon size={12} />
+            已暂停
+          </span>
+        ) : null}
+      </button>
     </div>
   );
 }
 
 export function StudioPreview() {
-  const prefersReduced = () =>
-    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = useReducedMotion();
+  const pageVisible = usePageVisible();
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(rootRef, { threshold: 0.05, initial: true });
 
   const [tab, setTab] = useState<TabKey>("preview");
-  const [frame, setFrame] = useState(() => (prefersReduced() ? 24 : 0));
-  const [playing, setPlaying] = useState(() => !prefersReduced());
+  const [frame, setFrame] = useState(() => (reduced ? 24 : 0));
+  const [playing, setPlaying] = useState(() => !reduced);
   const [loop, setLoop] = useState(true);
   const [speed, setSpeed] = useState(1);
   const [guides, setGuides] = useState(false);
-  const [inView, setInView] = useState(true);
-  const [pageVisible, setPageVisible] = useState(true);
   const [dragging, setDragging] = useState(false);
+  const [hoverFrame, setHoverFrame] = useState<number | null>(null);
 
-  const rootRef = useRef<HTMLDivElement | null>(null);
   const lanesRef = useRef<HTMLDivElement | null>(null);
+  const codePreRef = useRef<HTMLPreElement | null>(null);
+  const codeHoveredRef = useRef(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const frameRef = useRef(frame);
   const loopRef = useRef(loop);
   loopRef.current = loop;
 
+  const sceneNo: SceneNo = frame < 50 ? 1 : frame < 100 ? 2 : 3;
+
   useEffect(() => {
     frameRef.current = frame;
   }, [frame]);
+
+  useEffect(() => {
+    if (reduced) {
+      setPlaying(false);
+    }
+  }, [reduced]);
 
   const seek = useCallback((next: number) => {
     const clamped = clamp(next, 0, DURATION);
@@ -334,28 +417,14 @@ export function StudioPreview() {
     setFrame(clamped);
   }, []);
 
-  // Track whether the studio is visible on screen or tab is focused so we only
-  // run rAF when the user can actually see it.
-  useEffect(() => {
-    const node = rootRef.current;
-    let observer: IntersectionObserver | undefined;
-    if (node && typeof IntersectionObserver !== "undefined") {
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            setInView(entry.isIntersecting);
-          }
-        },
-        { threshold: 0.05 },
-      );
-      observer.observe(node);
-    }
-    const onVisibility = () => setPageVisible(!document.hidden);
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      observer?.disconnect();
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
+  const togglePlay = useCallback(() => {
+    setPlaying((p) => {
+      if (!p && frameRef.current >= DURATION) {
+        frameRef.current = 0;
+        setFrame(0);
+      }
+      return !p;
+    });
   }, []);
 
   // Frame-accurate playback clock.
@@ -388,28 +457,64 @@ export function StudioPreview() {
     return () => window.cancelAnimationFrame(raf);
   }, [playing, inView, pageVisible, speed]);
 
+  // Keep the active scene lines visible inside the Title.tsx scroll box without scrolling the page.
+  useEffect(() => {
+    if (tab !== "code" || codeHoveredRef.current) {
+      return;
+    }
+    const pre = codePreRef.current;
+    if (!pre) {
+      return;
+    }
+    const targetRow = pre.children[sceneFirstIndex[sceneNo]] as HTMLElement | undefined;
+    if (!targetRow) {
+      return;
+    }
+    const desiredTop = Math.max(0, targetRow.offsetTop - 22);
+    pre.scrollTo({
+      top: desiredTop,
+      behavior: reduced ? "auto" : "smooth",
+    });
+  }, [tab, sceneNo, reduced]);
+
+  const frameFromClientX = useCallback((clientX: number): number => {
+    const lanes = lanesRef.current;
+    if (!lanes) return 0;
+    const rect = lanes.getBoundingClientRect();
+    const ratio = clamp((clientX - rect.left) / rect.width, 0, 1);
+    return Math.round(ratio * DURATION);
+  }, []);
+
   const seekFromClientX = useCallback(
     (clientX: number) => {
-      const lanes = lanesRef.current;
-      if (!lanes) return;
-      const rect = lanes.getBoundingClientRect();
-      const ratio = clamp((clientX - rect.left) / rect.width, 0, 1);
-      seek(Math.round(ratio * DURATION));
+      seek(frameFromClientX(clientX));
     },
-    [seek],
+    [frameFromClientX, seek],
   );
 
   const onLanesPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
     event.preventDefault();
     setDragging(true);
+    setHoverFrame(null);
     event.currentTarget.setPointerCapture(event.pointerId);
     seekFromClientX(event.clientX);
   };
 
   const onLanesPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!dragging) return;
-    seekFromClientX(event.clientX);
+    if (dragging) {
+      seekFromClientX(event.clientX);
+      return;
+    }
+    if (event.pointerType === "mouse") {
+      setHoverFrame(frameFromClientX(event.clientX));
+    }
+  };
+
+  const onLanesPointerLeave = () => {
+    if (!dragging) {
+      setHoverFrame(null);
+    }
   };
 
   const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -436,9 +541,18 @@ export function StudioPreview() {
       case "End":
         next = DURATION;
         break;
+      case "1":
+        next = sceneStartFrames[1];
+        break;
+      case "2":
+        next = sceneStartFrames[2];
+        break;
+      case "3":
+        next = sceneStartFrames[3];
+        break;
       case " ":
         event.preventDefault();
-        setPlaying((p) => !p);
+        togglePlay();
         return;
       default:
         return;
@@ -476,16 +590,11 @@ export function StudioPreview() {
   const displayFrame = Math.min(DURATION, Math.floor(frame + 0.001));
   const seconds = Math.floor(displayFrame / FPS);
   const ff = String(displayFrame % FPS).padStart(2, "0");
-  const sceneNo = frame < 50 ? 1 : frame < 100 ? 2 : 3;
-  const sceneNames = ["", "片头 Intro", "三模式 Modes", "结尾 Outro"];
-  const sceneRanges: Record<1 | 2 | 3, string> = {
-    1: "L7–9",
-    2: "L11–13",
-    3: "L15–16",
-  };
-
+  const sessionProgress = interpolate(frame, [0, 148], [12, 100]);
   const renderProgress = interpolate(frame, [96, 148], [0, 100]);
   const ratioPct = (frame / DURATION) * 100;
+  const hoverPct = hoverFrame !== null ? clamp((hoverFrame / DURATION) * 100, 0, 100) : 0;
+  const hoverBadgePct = clamp(hoverPct, 8, 92);
 
   return (
     <div className="studio-wrap" ref={rootRef}>
@@ -534,7 +643,14 @@ export function StudioPreview() {
           hidden={tab !== "preview"}
           className="st-viewport"
         >
-          <StudioCanvas frame={frame} guides={guides} />
+          {tab === "preview" ? (
+            <StudioCanvas
+              frame={frame}
+              guides={guides}
+              playing={playing}
+              onTogglePlay={togglePlay}
+            />
+          ) : null}
         </div>
 
         <div
@@ -544,39 +660,79 @@ export function StudioPreview() {
           hidden={tab !== "code"}
           className="st-viewport"
         >
-          <div className="st-code-head">
-            <span className="st-code-live">
-              <i aria-hidden="true" />
-              {frame < 50
-                ? "正在渲染片头场景"
-                : frame < 100
-                  ? "正在渲染三模式场景"
-                  : "正在渲染结尾场景"}
-            </span>
-            <span className="st-code-lines">{sceneRanges[sceneNo]} 执行中</span>
-          </div>
-          <pre className="st-code" tabIndex={0} aria-label="Title.tsx 代码示例">
-            {codeRows.map((row, index) => {
-              const isActive = row.scene !== undefined && row.scene === sceneNo;
-              const isRoot = index === 3 || index === 4;
-              return (
-                <div
-                  className={`st-code-row ${isActive ? "is-active" : ""} ${isRoot ? "is-root" : ""}`}
-                  key={`code-${index}`}
-                >
-                  <span className="st-code-no" aria-hidden="true">
-                    {index + 1}
-                  </span>
-                  <span
-                    className="st-code-txt"
-                    dangerouslySetInnerHTML={{
-                      __html: row.text.length > 0 ? highlight(row.text) : "&#8203;",
-                    }}
-                  />
+          {tab === "code" ? (
+            <>
+              <div className="st-code-head">
+                <span className="st-code-live">
+                  <i aria-hidden="true" />
+                  {sceneNo === 1
+                    ? "正在渲染片头场景"
+                    : sceneNo === 2
+                      ? "正在渲染三模式场景"
+                      : "正在渲染结尾场景"}
+                </span>
+                <div className="st-code-jumps" role="group" aria-label="跳到场景">
+                  {([1, 2, 3] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      className={`st-scene-jump ${sceneNo === s ? "is-active" : ""}`}
+                      onClick={() => seek(sceneStartFrames[s])}
+                      aria-label={`跳到场景 0${s}`}
+                    >
+                      0{s}
+                    </button>
+                  ))}
+                  <span className="st-code-lines">{sceneRanges[sceneNo]}</span>
                 </div>
-              );
-            })}
-          </pre>
+              </div>
+              <pre
+                ref={codePreRef}
+                className="st-code"
+                tabIndex={0}
+                aria-label="Title.tsx 代码示例"
+                onPointerEnter={() => {
+                  codeHoveredRef.current = true;
+                }}
+                onPointerLeave={() => {
+                  codeHoveredRef.current = false;
+                }}
+              >
+                {highlightedCodeRows.map((row, index) => {
+                  const isSceneRow = row.scene !== undefined;
+                  const isActive = isSceneRow && row.scene === sceneNo;
+                  const isRoot = index === 3 || index === 4;
+                  const targetScene = row.scene;
+                  return (
+                    <div
+                      className={`st-code-row ${isSceneRow ? "is-scene" : ""} ${isActive ? "is-active" : ""} ${isRoot ? "is-root" : ""}`}
+                      key={`code-${index}`}
+                      onClick={
+                        targetScene !== undefined
+                          ? () => seek(sceneStartFrames[targetScene])
+                          : undefined
+                      }
+                      title={
+                        targetScene !== undefined
+                          ? `跳到场景 0${targetScene}（${sceneNames[targetScene]}）`
+                          : undefined
+                      }
+                    >
+                      <span className="st-code-no" aria-hidden="true">
+                        {index + 1}
+                      </span>
+                      <span
+                        className="st-code-txt"
+                        dangerouslySetInnerHTML={{
+                          __html: row.html,
+                        }}
+                      />
+                    </div>
+                  );
+                })}
+              </pre>
+            </>
+          ) : null}
         </div>
 
         <div
@@ -586,52 +742,60 @@ export function StudioPreview() {
           hidden={tab !== "agent"}
           className="st-viewport"
         >
-          <div className="st-agent">
-            <div className="st-agent-prompt">
-              <span className="st-agent-arrow" aria-hidden="true">
-                &gt;
-              </span>
-              <p>{agentPrompt}</p>
+          {tab === "agent" ? (
+            <div className="st-agent">
+              <div className="st-agent-prompt">
+                <span className="st-agent-arrow" aria-hidden="true">
+                  &gt;
+                </span>
+                <p>{agentPrompt}</p>
+              </div>
+              <div className="st-agent-file">
+                <span>Composition</span>
+                <code>src/Title.tsx · 1920×1080 · 30fps</code>
+              </div>
+              <ol className="st-agent-steps">
+                <li className="is-done">
+                  <span className="st-step-mark" aria-hidden="true" />
+                  <span>读取项目结构，注册 Title Composition</span>
+                  <em>完成</em>
+                </li>
+                <li className={frame >= 30 ? "is-done" : "is-doing"}>
+                  <span className="st-step-mark" aria-hidden="true" />
+                  <span>编写 spring 字效与三个 Sequence 轨道</span>
+                  <em>{frame >= 30 ? "完成" : "进行中"}</em>
+                </li>
+                <li className={frame >= 100 ? "is-done" : frame >= 30 ? "is-doing" : "is-pending"}>
+                  <span className="st-step-mark" aria-hidden="true" />
+                  <span>在 Studio 中校准转场节奏与音效波形</span>
+                  <em>{frame >= 100 ? "完成" : frame >= 30 ? "进行中" : "排队中"}</em>
+                </li>
+                <li
+                  className={
+                    renderProgress >= 99.5 ? "is-done" : frame >= 100 ? "is-doing" : "is-pending"
+                  }
+                >
+                  <span className="st-step-mark" aria-hidden="true" />
+                  <span>渲染预览 out/title.mp4</span>
+                  <em>{renderProgress >= 99.5 ? "完成" : `${Math.round(renderProgress)}%`}</em>
+                </li>
+              </ol>
+              <div className="st-agent-progress">
+                <span className="st-agent-bar">
+                  <i style={{ width: `${sessionProgress.toFixed(1)}%` }} />
+                </span>
+                <span className="st-agent-meta">{Math.round(sessionProgress)}%</span>
+              </div>
+              <div className="st-agent-cli">
+                <code>
+                  <b>$</b> npx remotion render Title out/title.mp4
+                </code>
+                <span>
+                  f {String(displayFrame).padStart(3, "0")}/{DURATION} · 30fps
+                </span>
+              </div>
             </div>
-            <div className="st-agent-file">
-              <span>Composition</span>
-              <code>src/Title.tsx · 1920×1080 · 30fps</code>
-            </div>
-            <ol className="st-agent-steps">
-              <li className="is-done">
-                <span className="st-step-mark" aria-hidden="true" />
-                <span>读取项目结构，注册 Title Composition</span>
-                <em>完成</em>
-              </li>
-              <li className={frame >= 30 ? "is-done" : "is-doing"}>
-                <span className="st-step-mark" aria-hidden="true" />
-                <span>编写 spring 字效与三个 Sequence 轨道</span>
-                <em>{frame >= 30 ? "完成" : "进行中"}</em>
-              </li>
-              <li className={frame >= 100 ? "is-done" : frame >= 30 ? "is-doing" : "is-pending"}>
-                <span className="st-step-mark" aria-hidden="true" />
-                <span>在 Studio 中校准转场节奏与音效波形</span>
-                <em>{frame >= 100 ? "完成" : frame >= 30 ? "进行中" : "排队中"}</em>
-              </li>
-              <li
-                className={
-                  renderProgress >= 99.5 ? "is-done" : frame >= 100 ? "is-doing" : "is-pending"
-                }
-              >
-                <span className="st-step-mark" aria-hidden="true" />
-                <span>渲染预览 out/title.mp4</span>
-                <em>{renderProgress >= 99.5 ? "完成" : `${Math.round(renderProgress)}%`}</em>
-              </li>
-            </ol>
-            <div className="st-agent-progress">
-              <span className="st-agent-bar">
-                <i style={{ width: `${renderProgress.toFixed(1)}%` }} />
-              </span>
-              <span className="st-agent-meta">
-                {frame < 100 ? "拖动下方时间轴可推进渲染预览" : "正在输出 H.264 视频帧"}
-              </span>
-            </div>
-          </div>
+          ) : null}
         </div>
 
         {/* Info strip */}
@@ -649,12 +813,7 @@ export function StudioPreview() {
             <button
               type="button"
               className="st-play-btn"
-              onClick={() => {
-                if (!playing && frameRef.current >= DURATION) {
-                  seek(0);
-                }
-                setPlaying((p) => !p);
-              }}
+              onClick={togglePlay}
               aria-label={playing ? "暂停预览" : "播放预览"}
               title={playing ? "暂停（空格）" : "播放（空格）"}
             >
@@ -717,7 +876,7 @@ export function StudioPreview() {
             className={`st-lanes ${dragging ? "is-dragging" : ""}`}
             role="slider"
             tabIndex={0}
-            aria-label="时间轴帧位置（方向键逐帧移动，空格播放暂停）"
+            aria-label="时间轴帧位置（方向键逐帧移动，1/2/3 跳到场景，空格播放暂停）"
             aria-valuemin={0}
             aria-valuemax={DURATION}
             aria-valuenow={displayFrame}
@@ -725,6 +884,7 @@ export function StudioPreview() {
             onKeyDown={onLanesKeyDown}
             onPointerDown={onLanesPointerDown}
             onPointerMove={onLanesPointerMove}
+            onPointerLeave={onLanesPointerLeave}
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
           >
@@ -756,21 +916,24 @@ export function StudioPreview() {
                 style={{ width: `${(50 / DURATION) * 100}%` }}
                 title="片头 Intro"
               >
-                片头
+                <span>片头</span>
+                <small className="st-clip-range">0–50f</small>
               </span>
               <span
                 className={`st-clip st-clip-2 ${sceneNo === 2 ? "is-current" : ""}`}
                 style={{ width: `${(50 / DURATION) * 100}%` }}
                 title="三模式 Modes"
               >
-                三模式
+                <span>三模式</span>
+                <small className="st-clip-range">50–100f</small>
               </span>
               <span
                 className={`st-clip st-clip-3 ${sceneNo === 3 ? "is-current" : ""}`}
                 style={{ width: `${(50 / DURATION) * 100}%` }}
                 title="结尾 Outro"
               >
-                结尾
+                <span>结尾</span>
+                <small className="st-clip-range">100–150f</small>
               </span>
             </div>
 
@@ -790,11 +953,24 @@ export function StudioPreview() {
               {waveBars.map((h, i) => (
                 <i
                   key={i}
-                  className={(i / waveBars.length) * 100 <= ratioPct ? "is-played" : ""}
+                  className={
+                    ratioPct > 0 && ((i + 0.5) / waveBars.length) * 100 <= ratioPct
+                      ? "is-played"
+                      : ""
+                  }
                   style={{ height: `${h}%` }}
                 />
               ))}
             </div>
+
+            {hoverFrame !== null && !dragging ? (
+              <div className="st-hover-layer" aria-hidden="true">
+                <span className="st-hover-line" style={{ left: `${hoverPct.toFixed(3)}%` }} />
+                <span className="st-hover-badge" style={{ left: `${hoverBadgePct.toFixed(3)}%` }}>
+                  f {String(hoverFrame).padStart(3, "0")} · {formatTimecode(hoverFrame)}
+                </span>
+              </div>
+            ) : null}
 
             <div className="st-playhead-layer" aria-hidden="true">
               <div

@@ -1,23 +1,17 @@
-import { useEffect, useId, useState, type CSSProperties } from "react";
-import { interpolate, spring } from "../lib/motion";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { highlight } from "../lib/highlight";
+import { useInView, useReducedMotion } from "../lib/hooks";
+import { clamp, interpolate, spring } from "../lib/motion";
 import { CodeIcon, LayersIcon, ResetIcon, SlidersIcon, SparklesIcon } from "./Icons";
 import { Reveal } from "./Reveal";
-
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(() =>
-    typeof window !== "undefined"
-      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      : false,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => setReduced(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return reduced;
-}
 
 /* ---------- 01 · Agent presets & live pipeline ---------- */
 
@@ -25,7 +19,7 @@ const agentPresets = [
   {
     key: "launch",
     chip: "发布片头",
-    prompt: "做一个 15 秒产品发布片头，深色科技风，标题逐字弹入",
+    prompt: "做 15 秒产品发布片头，深色科技风，标题逐字弹入",
   },
   {
     key: "wrapped",
@@ -48,6 +42,8 @@ const agentSteps = [
 
 function AgentWayVisual() {
   const reduced = useReducedMotion();
+  const visualRef = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(visualRef, { once: true, threshold: 0.25 });
   const [presetIdx, setPresetIdx] = useState(0);
   const [step, setStep] = useState(() => (reduced ? agentSteps.length : 0));
   const preset = agentPresets[presetIdx];
@@ -57,10 +53,10 @@ function AgentWayVisual() {
       setStep(agentSteps.length);
       return;
     }
-    if (step >= agentSteps.length) return;
-    const timer = window.setTimeout(() => setStep((s) => s + 1), 720);
+    if (!inView || step >= agentSteps.length) return;
+    const timer = window.setTimeout(() => setStep((s) => s + 1), 650);
     return () => window.clearTimeout(timer);
-  }, [step, reduced]);
+  }, [step, reduced, inView]);
 
   const selectPreset = (index: number) => {
     setPresetIdx(index);
@@ -68,7 +64,7 @@ function AgentWayVisual() {
   };
 
   return (
-    <div className="way-visual way-agent">
+    <div ref={visualRef} className="way-visual way-agent">
       <div className="agent-chips" role="group" aria-label="切换提示词示例">
         {agentPresets.map((item, index) => (
           <button
@@ -195,7 +191,7 @@ function InteractiveWayVisual() {
   );
 }
 
-/* ---------- 03 · API switcher + real math curve ---------- */
+/* ---------- 03 · API switcher + interactive math curve ---------- */
 
 type ApiKey = "spring" | "interpolate" | "Sequence";
 
@@ -214,10 +210,23 @@ const apiDocs: Record<ApiKey, { code: string; note: string }> = {
   },
 };
 
+function evalCurve(mode: "spring" | "interpolate", frame: number): number {
+  if (mode === "spring") {
+    return spring({ frame, fps: 30, damping: 10, stiffness: 100 });
+  }
+  return interpolate(frame, [10, 42], [0, 1]);
+}
+
 function CurvePlot({ mode }: { mode: ApiKey }) {
   const uid = useId().replace(/:/g, "");
+  const [hoverT, setHoverT] = useState<number | null>(null);
   const w = 300;
   const h = 66;
+  const maxFrame = 65;
+
+  useEffect(() => {
+    setHoverT(null);
+  }, [mode]);
 
   if (mode === "Sequence") {
     return (
@@ -247,24 +256,40 @@ function CurvePlot({ mode }: { mode: ApiKey }) {
   const n = 120;
   for (let i = 0; i <= n; i++) {
     const t = i / n;
-    let val: number;
-    if (mode === "spring") {
-      val = spring({ frame: t * 65, fps: 30, damping: 10, stiffness: 100 });
-    } else {
-      val = interpolate(t * 65, [10, 42], [0, 1]);
-    }
+    const val = evalCurve(mode, t * maxFrame);
     const x = 8 + t * (w - 16);
     const y = h - 10 - val * (h - 26);
     pts.push(`${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`);
   }
 
+  const onPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const t = clamp(
+      (event.clientX - rect.left - (8 / w) * rect.width) / ((1 - 16 / w) * rect.width),
+      0,
+      1,
+    );
+    setHoverT(t);
+  };
+
+  const hoverFrame = hoverT !== null ? Math.round(hoverT * maxFrame) : null;
+  const hoverVal = hoverFrame !== null ? evalCurve(mode, hoverFrame) : null;
+  const hoverX = hoverT !== null ? 8 + hoverT * (w - 16) : 0;
+  const hoverY = hoverVal !== null ? h - 10 - hoverVal * (h - 26) : 0;
+  const accent = mode === "spring" ? "#ffd75e" : "#ff9163";
+
   return (
     <div className="curve-plot" aria-hidden="true">
-      <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none">
+      <svg
+        viewBox={`0 0 ${w} ${h}`}
+        preserveAspectRatio="none"
+        onPointerMove={onPointerMove}
+        onPointerLeave={() => setHoverT(null)}
+      >
         <defs>
           <linearGradient id={`curve-fill-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop stopColor="#ff9163" stopOpacity="0.34" />
-            <stop offset="1" stopColor="#ff9163" stopOpacity="0" />
+            <stop stopColor={accent} stopOpacity="0.34" />
+            <stop offset="1" stopColor={accent} stopOpacity="0" />
           </linearGradient>
         </defs>
         {/* baseline 0 and target 1 */}
@@ -304,12 +329,36 @@ function CurvePlot({ mode }: { mode: ApiKey }) {
         <path
           d={pts.join(" ")}
           fill="none"
-          stroke={mode === "spring" ? "#ffd75e" : "#ff9163"}
+          stroke={accent}
           strokeWidth="2.2"
           strokeLinecap="round"
         />
+        {hoverT !== null ? (
+          <>
+            <line
+              x1={hoverX}
+              y1="4"
+              x2={hoverX}
+              y2={h - 6}
+              stroke="rgba(244,241,234,0.4)"
+              strokeDasharray="2 2"
+            />
+            <circle
+              cx={hoverX}
+              cy={hoverY}
+              r="3.6"
+              fill={accent}
+              stroke="#14131c"
+              strokeWidth="1.5"
+            />
+          </>
+        ) : null}
       </svg>
-      <span className="curve-y">1.0</span>
+      <span className="curve-y">
+        {hoverFrame !== null && hoverVal !== null
+          ? `f ${String(hoverFrame).padStart(2, "0")} → ${hoverVal.toFixed(2)}`
+          : "1.0"}
+      </span>
     </div>
   );
 }
@@ -317,7 +366,10 @@ function CurvePlot({ mode }: { mode: ApiKey }) {
 function CodeWayVisual() {
   const [mode, setMode] = useState<ApiKey>("spring");
   const info = apiDocs[mode];
-  const lines = info.code.split("\n");
+  const highlightedLines = useMemo(
+    () => info.code.split("\n").map((line) => highlight(line) || "&#8203;"),
+    [info.code],
+  );
 
   return (
     <div className="way-visual way-code">
@@ -335,9 +387,9 @@ function CodeWayVisual() {
         ))}
       </div>
       <pre className="api-code" tabIndex={0}>
-        {lines.map((line, i) => (
+        {highlightedLines.map((html, i) => (
           <div key={`${mode}-${i}`} className="api-code-line">
-            <span dangerouslySetInnerHTML={{ __html: highlight(line) || "&#8203;" }} />
+            <span dangerouslySetInnerHTML={{ __html: html }} />
           </div>
         ))}
       </pre>
@@ -394,7 +446,7 @@ export function Ways() {
             </article>
           </Reveal>
 
-          <Reveal delay={80}>
+          <Reveal delay={60}>
             <article
               className="way-card"
               data-glow
@@ -424,7 +476,7 @@ export function Ways() {
             </article>
           </Reveal>
 
-          <Reveal delay={160}>
+          <Reveal delay={120}>
             <article
               className="way-card"
               data-glow

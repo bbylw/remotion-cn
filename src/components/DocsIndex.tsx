@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useReducedMotion } from "../lib/hooks";
 import { CloseIcon, SearchIcon } from "./Icons";
 import { Reveal } from "./Reveal";
 
@@ -12,10 +13,14 @@ const groups: { title: string; links: DocLink[] }[] = [
   {
     title: "快速上手",
     links: [
-      { label: "安装", href: "https://remotion.dev/docs", keywords: "install 安装 入门 环境 node" },
+      {
+        label: "安装",
+        href: "https://www.remotion.dev/docs",
+        keywords: "install 安装 入门 环境 node",
+      },
       {
         label: "你的第一个视频",
-        href: "https://remotion.dev/docs/your-first-video",
+        href: "https://www.remotion.dev/docs/your-first-video",
         keywords: "first video tutorial 教程 新手 composition",
       },
       {
@@ -25,7 +30,7 @@ const groups: { title: string; links: DocLink[] }[] = [
       },
       {
         label: "模板",
-        href: "https://remotion.dev/templates",
+        href: "https://www.remotion.dev/templates",
         keywords: "template 模板 脚手架 起步",
       },
     ],
@@ -33,40 +38,44 @@ const groups: { title: string; links: DocLink[] }[] = [
   {
     title: "制作视频",
     links: [
-      { label: "元素", href: "https://remotion.dev/elements", keywords: "elements 元素 素材 组件" },
+      {
+        label: "元素",
+        href: "https://www.remotion.dev/elements",
+        keywords: "elements 元素 素材 组件",
+      },
       {
         label: "特效",
-        href: "https://remotion.dev/effects",
+        href: "https://www.remotion.dev/effects",
         keywords: "effects 特效 shader 着色器 滤镜",
       },
       {
         label: "转场",
-        href: "https://remotion.dev/transitions",
+        href: "https://www.remotion.dev/transitions",
         keywords: "transition 转场 切换 过渡",
       },
       {
         label: "音效",
-        href: "https://remotion.dev/docs/sfx",
+        href: "https://www.remotion.dev/docs/sfx",
         keywords: "sfx audio sound 音效 声音 音频",
       },
       {
         label: "字幕",
-        href: "https://remotion.dev/docs/captions",
+        href: "https://www.remotion.dev/docs/captions",
         keywords: "caption subtitle srt 字幕",
       },
       {
         label: "字体",
-        href: "https://remotion.dev/docs/fonts",
+        href: "https://www.remotion.dev/docs/fonts",
         keywords: "font 字体 文字 typography",
       },
       {
         label: "调色",
-        href: "https://remotion.dev/docs/color-correction",
+        href: "https://www.remotion.dev/docs/color-correction",
         keywords: "color 调色 色彩 饱和度 亮度",
       },
       {
         label: "形状",
-        href: "https://remotion.dev/docs/shapes",
+        href: "https://www.remotion.dev/docs/shapes",
         keywords: "shape svg 形状 矢量 图形",
       },
     ],
@@ -96,7 +105,7 @@ const groups: { title: string; links: DocLink[] }[] = [
       },
       {
         label: "方案对比",
-        href: "https://remotion.dev/docs/compare-ssr",
+        href: "https://www.remotion.dev/docs/compare-ssr",
         keywords: "compare 对比 选型 渲染方案",
       },
     ],
@@ -111,12 +120,12 @@ const groups: { title: string; links: DocLink[] }[] = [
       },
       {
         label: "编辑器模板",
-        href: "https://remotion.dev/editor-starter",
+        href: "https://www.remotion.dev/editor-starter",
         keywords: "editor starter 编辑器 时间线 模板",
       },
       {
         label: "Mediabunny",
-        href: "https://remotion.dev/docs/mediabunny",
+        href: "https://www.remotion.dev/docs/mediabunny",
         keywords: "mediabunny 编解码 封装 webcodecs 视频处理",
       },
       {
@@ -129,12 +138,24 @@ const groups: { title: string; links: DocLink[] }[] = [
   {
     title: "社区",
     links: [
-      { label: "Discord", href: "https://remotion.dev/discord", keywords: "discord 社区 聊天 群" },
-      { label: "专家", href: "https://remotion.dev/experts", keywords: "experts 专家 顾问 外包" },
-      { label: "资源", href: "https://remotion.dev/resources", keywords: "resources 资源 学习" },
+      {
+        label: "Discord",
+        href: "https://www.remotion.dev/discord",
+        keywords: "discord 社区 聊天 群",
+      },
+      {
+        label: "专家",
+        href: "https://www.remotion.dev/experts",
+        keywords: "experts 专家 顾问 外包",
+      },
+      {
+        label: "资源",
+        href: "https://www.remotion.dev/resources",
+        keywords: "resources 资源 学习",
+      },
       {
         label: "参与贡献",
-        href: "https://remotion.dev/contributing",
+        href: "https://www.remotion.dev/contributing",
         keywords: "contributing 贡献 开源 pr",
       },
     ],
@@ -144,10 +165,14 @@ const groups: { title: string; links: DocLink[] }[] = [
     links: [
       {
         label: "许可证",
-        href: "https://remotion.dev/license",
+        href: "https://www.remotion.dev/license",
         keywords: "license 许可证 授权 商业",
       },
-      { label: "商店", href: "https://www.remotion.dev/store", keywords: "store 商店 购买 许可" },
+      {
+        label: "商店",
+        href: "https://www.remotion.dev/store",
+        keywords: "store 商店 购买 许可",
+      },
       {
         label: "展示",
         href: "https://www.remotion.dev/showcase",
@@ -155,12 +180,24 @@ const groups: { title: string; links: DocLink[] }[] = [
       },
       {
         label: "关于 Remotion",
-        href: "https://remotion.dev/about",
+        href: "https://www.remotion.dev/about",
         keywords: "about 关于 团队 公司",
       },
-      { label: "支持", href: "https://remotion.dev/support", keywords: "support 支持 帮助 工单" },
-      { label: "搜索", href: "https://www.remotion.dev/search", keywords: "search 搜索 查找" },
-      { label: "问 AI", href: "https://www.remotion.dev/ai", keywords: "ai 问答 llm 智能问答 问" },
+      {
+        label: "支持",
+        href: "https://www.remotion.dev/support",
+        keywords: "support 支持 帮助 工单",
+      },
+      {
+        label: "搜索",
+        href: "https://www.remotion.dev/search",
+        keywords: "search 搜索 查找",
+      },
+      {
+        label: "问 AI",
+        href: "https://www.remotion.dev/ai",
+        keywords: "ai 问答 llm 智能问答 问",
+      },
       {
         label: "GitHub Issues",
         href: "https://github.com/remotion-dev/remotion/issues",
@@ -171,6 +208,7 @@ const groups: { title: string; links: DocLink[] }[] = [
 ];
 
 const totalCount = groups.reduce((sum, g) => sum + g.links.length, 0);
+const quickTerms = ["字幕", "Lambda", "Player", "转场"];
 
 const socials = [
   { label: "X", href: "https://x.com/remotion" },
@@ -179,38 +217,83 @@ const socials = [
   { label: "LinkedIn", href: "https://linkedin.com/company/remotion" },
 ];
 
-function HighlightedLabel({ label, query }: { label: string; query: string }) {
-  const q = query.trim();
-  if (!q) return <span>{label}</span>;
-  const idx = label.toLowerCase().indexOf(q.toLowerCase());
-  if (idx === -1) return <span>{label}</span>;
-  const out: ReactNode[] = [
-    <span key="pre">{label.slice(0, idx)}</span>,
-    <mark key="hit" className="docs-mark">
-      {label.slice(idx, idx + q.length)}
-    </mark>,
-    <span key="post">{label.slice(idx + q.length)}</span>,
-  ];
+function HighlightedLabel({ label, terms }: { label: string; terms: string[] }) {
+  if (terms.length === 0) return <span>{label}</span>;
+
+  const lower = label.toLowerCase();
+  const ranges: [number, number][] = [];
+  for (const term of terms) {
+    if (!term) continue;
+    let from = 0;
+    while (from < lower.length) {
+      const idx = lower.indexOf(term, from);
+      if (idx === -1) break;
+      ranges.push([idx, idx + term.length]);
+      from = idx + term.length;
+    }
+  }
+  if (ranges.length === 0) return <span>{label}</span>;
+
+  ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  const merged: [number, number][] = [ranges[0]];
+  for (let i = 1; i < ranges.length; i++) {
+    const last = merged[merged.length - 1];
+    const curr = ranges[i];
+    if (curr[0] <= last[1]) {
+      last[1] = Math.max(last[1], curr[1]);
+    } else {
+      merged.push(curr);
+    }
+  }
+
+  const out: ReactNode[] = [];
+  let cursor = 0;
+  merged.forEach(([start, end], i) => {
+    if (start > cursor) {
+      out.push(<span key={`t-${i}`}>{label.slice(cursor, start)}</span>);
+    }
+    out.push(
+      <mark key={`m-${i}`} className="docs-mark">
+        {label.slice(start, end)}
+      </mark>,
+    );
+    cursor = end;
+  });
+  if (cursor < label.length) {
+    out.push(<span key="tail">{label.slice(cursor)}</span>);
+  }
   return <span>{out}</span>;
 }
 
 export function DocsIndex() {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const reduced = useReducedMotion();
+
+  const isApple = useMemo(() => {
+    if (typeof navigator === "undefined") return true;
+    const ua = `${navigator.platform ?? ""} ${navigator.userAgent ?? ""}`;
+    return /mac|iphone|ipad|ipod/i.test(ua);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        inputRef.current?.scrollIntoView({
+          behavior: reduced ? "auto" : "smooth",
+          block: "center",
+        });
         inputRef.current?.focus();
         inputRef.current?.select();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [reduced]);
 
   const q = query.trim().toLowerCase();
+  const terms = useMemo(() => (q ? q.split(/\s+/).filter(Boolean) : []), [q]);
 
   const filtered = useMemo(() => {
     return groups
@@ -218,12 +301,16 @@ export function DocsIndex() {
         title: group.title,
         gi,
         originalCount: group.links.length,
-        links: q
-          ? group.links.filter((link) => `${link.label} ${link.keywords}`.toLowerCase().includes(q))
-          : group.links,
+        links:
+          terms.length > 0
+            ? group.links.filter((link) => {
+                const haystack = `${link.label} ${link.keywords}`.toLowerCase();
+                return terms.every((term) => haystack.includes(term));
+              })
+            : group.links,
       }))
       .filter((group) => group.links.length > 0);
-  }, [q]);
+  }, [terms]);
 
   const visibleCount = filtered.reduce((sum, g) => sum + g.links.length, 0);
 
@@ -273,7 +360,7 @@ export function DocsIndex() {
                 </button>
               ) : (
                 <kbd className="docs-search-kbd" aria-hidden="true">
-                  ⌘K
+                  {isApple ? "⌘K" : "Ctrl K"}
                 </kbd>
               )}
             </div>
@@ -310,7 +397,7 @@ export function DocsIndex() {
                 让文档 AI 直接回答代码问题，或到 Issues 查看已知缺陷。
               </p>
               <div className="docs-help-links">
-                <a href="https://remotion.dev/ai" target="_blank" rel="noreferrer">
+                <a href="https://www.remotion.dev/ai" target="_blank" rel="noreferrer">
                   问 AI 助手
                   <span className="sr-only">（新标签页打开）</span>
                 </a>
@@ -351,7 +438,7 @@ export function DocsIndex() {
                   {group.links.map((link) => (
                     <li key={link.href}>
                       <a className="docs-link" href={link.href} target="_blank" rel="noreferrer">
-                        <HighlightedLabel label={link.label} query={query} />
+                        <HighlightedLabel label={link.label} terms={terms} />
                         <span className="sr-only">（新标签页打开）</span>
                       </a>
                     </li>
@@ -363,11 +450,25 @@ export function DocsIndex() {
             <div className="docs-empty">
               <p className="docs-empty-title">索引里没有直接匹配「{query}」的条目</p>
               <p className="docs-empty-body">
-                1,200 多页文档包含大量细分
-                API，可以换更短的关键词（如「音频」「渲染」），或到官方全文搜索查找。
+                1,200 多页文档包含大量细分 API，可换更短关键词，或前往官方全文搜索。
               </p>
+              <div className="docs-empty-chips" role="group" aria-label="常用关键词">
+                {quickTerms.map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    className="docs-empty-chip"
+                    onClick={() => {
+                      setQuery(term);
+                      inputRef.current?.focus();
+                    }}
+                  >
+                    {term}
+                  </button>
+                ))}
+              </div>
               <a
-                href="https://remotion.dev/search"
+                href="https://www.remotion.dev/search"
                 target="_blank"
                 rel="noreferrer"
                 className="docs-empty-link"

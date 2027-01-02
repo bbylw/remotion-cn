@@ -6,29 +6,29 @@ const columns = [
     links: [
       { label: "文档", href: "https://www.remotion.dev/docs" },
       { label: "API 参考", href: "https://www.remotion.dev/api" },
-      { label: "展示", href: "https://remotion.dev/showcase" },
-      { label: "模板", href: "https://remotion.dev/templates" },
-      { label: "元素", href: "https://remotion.dev/elements" },
-      { label: "特效", href: "https://remotion.dev/effects" },
+      { label: "展示", href: "https://www.remotion.dev/showcase" },
+      { label: "模板", href: "https://www.remotion.dev/templates" },
+      { label: "元素", href: "https://www.remotion.dev/elements" },
+      { label: "特效", href: "https://www.remotion.dev/effects" },
     ],
   },
   {
     title: "社区",
     links: [
       { label: "GitHub", href: "https://github.com/remotion-dev/remotion" },
-      { label: "Discord", href: "https://remotion.dev/discord" },
+      { label: "Discord", href: "https://www.remotion.dev/discord" },
       { label: "X / Twitter", href: "https://x.com/remotion" },
       { label: "YouTube", href: "https://youtube.com/@remotion_dev" },
-      { label: "参与贡献", href: "https://remotion.dev/contributing" },
+      { label: "参与贡献", href: "https://www.remotion.dev/contributing" },
     ],
   },
   {
     title: "关于",
     links: [
-      { label: "许可证", href: "https://remotion.dev/license" },
+      { label: "许可证", href: "https://www.remotion.dev/license" },
       { label: "商店", href: "https://www.remotion.dev/store" },
-      { label: "支持", href: "https://remotion.dev/support" },
-      { label: "问 AI", href: "https://remotion.dev/ai" },
+      { label: "支持", href: "https://www.remotion.dev/support" },
+      { label: "问 AI", href: "https://www.remotion.dev/ai" },
     ],
   },
 ];

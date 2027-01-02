@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { usePageVisible, useReducedMotion } from "../lib/hooks";
 import { GitHubIcon, PauseIcon, PlayIcon, SparklesIcon } from "./Icons";
 import { Reveal } from "./Reveal";
 
@@ -70,33 +71,27 @@ const projects: Project[] = [
 function ShowCard({ project, index }: { project: Project; index: number }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const mediaBoxRef = useRef<HTMLDivElement | null>(null);
+  const reduced = useReducedMotion();
+  const pageVisible = usePageVisible();
   const [playing, setPlaying] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
-  const [reduced, setReduced] = useState(() =>
-    typeof window !== "undefined"
-      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      : false,
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => setReduced(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
+  const [videoError, setVideoError] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     const node = mediaBoxRef.current;
     const video = videoRef.current;
-    if (!node || !video || typeof IntersectionObserver === "undefined") {
+    if (!node || !video || videoError || typeof IntersectionObserver === "undefined") {
       return;
     }
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting && !userPaused && !reduced) {
-            video.play().catch(() => {});
-          } else if (!entry.isIntersecting) {
+          if (entry.isIntersecting && !userPaused && !reduced && pageVisible) {
+            video.play().catch(() => {
+              setPlaying(false);
+            });
+          } else {
             video.pause();
           }
         }
@@ -105,22 +100,24 @@ function ShowCard({ project, index }: { project: Project; index: number }) {
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [userPaused, reduced]);
+  }, [userPaused, reduced, pageVisible, videoError]);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (reduced || userPaused) {
+    if (reduced || userPaused || !pageVisible || videoError) {
       video.pause();
     }
-  }, [reduced, userPaused]);
+  }, [reduced, userPaused, pageVisible, videoError]);
 
   const togglePlay = () => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || videoError) return;
     if (video.paused) {
       setUserPaused(false);
-      video.play().catch(() => {});
+      video.play().catch(() => {
+        setPlaying(false);
+      });
     } else {
       setUserPaused(true);
       video.pause();
@@ -152,21 +149,41 @@ function ShowCard({ project, index }: { project: Project; index: number }) {
           aria-label={project.alt}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
+          onError={() => {
+            setVideoError(true);
+            setPlaying(false);
+          }}
+          onTimeUpdate={(event) => {
+            const el = event.currentTarget;
+            if (el.duration > 0) {
+              setProgress((el.currentTime / el.duration) * 100);
+            }
+          }}
         />
         <span className="show-badge">REEL {String(index + 1).padStart(2, "0")}</span>
-        <span className="show-time">{project.loopLabel}</span>
+        <span className="show-time">{videoError ? "封面预览" : project.loopLabel}</span>
 
-        <button
-          type="button"
-          className={`show-media-toggle ${playing ? "is-playing" : ""}`}
-          onClick={togglePlay}
-          aria-label={playing ? `暂停 ${project.title} 预览` : `播放 ${project.title} 预览`}
-          title={playing ? "暂停预览" : "播放预览"}
-        >
-          <span className="show-toggle-icon" aria-hidden="true">
-            {playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
-          </span>
-        </button>
+        {!videoError ? (
+          <>
+            <button
+              type="button"
+              className={`show-media-toggle ${playing ? "is-playing" : ""}`}
+              onClick={togglePlay}
+              aria-label={playing ? `暂停 ${project.title} 预览` : `播放 ${project.title} 预览`}
+              title={playing ? "暂停预览" : "播放预览"}
+            >
+              <span className="show-toggle-icon" aria-hidden="true">
+                {playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
+              </span>
+            </button>
+            <span
+              className={`show-progress ${playing || progress > 0 ? "is-visible" : ""}`}
+              aria-hidden="true"
+            >
+              <i style={{ width: `${Math.min(100, Math.max(0, progress)).toFixed(1)}%` }} />
+            </span>
+          </>
+        ) : null}
       </div>
 
       <div className="show-body">
@@ -227,16 +244,16 @@ export function Showcase() {
 
         <div className="showcase-grid">
           {projects.map((project, index) => (
-            <Reveal key={project.id} delay={index * 80}>
+            <Reveal key={project.id} delay={index * 60}>
               <ShowCard project={project} index={index} />
             </Reveal>
           ))}
         </div>
 
-        <Reveal delay={100}>
+        <Reveal delay={90}>
           <div className="show-more-row">
             <a
-              href="https://remotion.dev/showcase"
+              href="https://www.remotion.dev/showcase"
               target="_blank"
               rel="noreferrer"
               className="btn btn-ghost show-more-btn"

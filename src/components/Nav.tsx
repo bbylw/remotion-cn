@@ -15,6 +15,7 @@ export function Nav() {
   const [active, setActive] = useState("");
   const headerRef = useRef<HTMLElement | null>(null);
   const progressRef = useRef<HTMLSpanElement | null>(null);
+  const toggleRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     let frame = 0;
@@ -28,49 +29,37 @@ export function Nav() {
         progressRef.current.style.transform = `scaleX(${ratio})`;
       }
       setScrolled(y > 10);
-      if (y < 200) {
+
+      const activationLine = window.innerHeight * 0.34;
+      const startSection = document.getElementById("start");
+      if (y < 180 || (startSection && startSection.getBoundingClientRect().top <= activationLine)) {
         setActive("");
+        return;
       }
+
+      let current = "";
+      for (const link of links) {
+        const section = document.getElementById(link.href.slice(1));
+        if (section && section.getBoundingClientRect().top <= activationLine) {
+          current = link.href;
+        }
+      }
+      setActive(current);
     };
 
-    const onScroll = () => {
+    const onScrollOrResize = () => {
       if (frame) return;
       frame = window.requestAnimationFrame(update);
     };
 
     update();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, []);
-
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-
-    const sections = links
-      .map((link) => document.getElementById(link.href.slice(1)))
-      .filter((section): section is HTMLElement => section !== null);
-
-    const visible = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            visible.add(entry.target.id);
-          } else {
-            visible.delete(entry.target.id);
-          }
-        }
-        const first = links.find((link) => visible.has(link.href.slice(1)));
-        setActive(first ? first.href : "");
-      },
-      { rootMargin: "-30% 0px -55% 0px" },
-    );
-
-    for (const section of sections) observer.observe(section);
-    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -79,6 +68,7 @@ export function Nav() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
+        toggleRef.current?.focus();
       }
     };
 
@@ -90,7 +80,7 @@ export function Nav() {
 
     const onHashChange = () => setOpen(false);
 
-    const desktop = window.matchMedia("(min-width: 900px)");
+    const desktop = window.matchMedia("(min-width: 860px)");
     const onViewportChange = (event: MediaQueryListEvent) => {
       if (event.matches) setOpen(false);
     };
@@ -138,7 +128,7 @@ export function Nav() {
             href="https://github.com/remotion-dev/remotion"
             target="_blank"
             rel="noreferrer"
-            className="icon-btn"
+            className="icon-btn nav-gh-btn"
             aria-label="GitHub（新标签页打开）"
           >
             <GitHubIcon size={18} />
@@ -147,6 +137,7 @@ export function Nav() {
             开始使用
           </a>
           <button
+            ref={toggleRef}
             type="button"
             className="nav-toggle"
             onClick={() => setOpen((value) => !value)}
@@ -167,6 +158,7 @@ export function Nav() {
                 key={link.href}
                 href={link.href}
                 className={`mobile-link ${active === link.href ? "is-active" : ""}`}
+                aria-current={active === link.href ? "location" : undefined}
                 onClick={() => setOpen(false)}
               >
                 <span className="mobile-link-no" aria-hidden="true">
@@ -188,11 +180,14 @@ export function Nav() {
               <span className="sr-only">（新标签页打开）</span>
             </a>
             <a
-              href="#start"
-              className="btn btn-primary btn-sm mobile-menu-cta"
+              href="https://www.remotion.dev/docs"
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-ghost btn-sm mobile-menu-docs"
               onClick={() => setOpen(false)}
             >
-              立即开始
+              官方文档
+              <span className="sr-only">（新标签页打开）</span>
             </a>
           </div>
         </nav>

@@ -72,7 +72,7 @@ export function CopyButton({ value, label = "复制", className = "" }: CopyButt
       <button
         type="button"
         onClick={copy}
-        className={`copy-btn ${state === "failed" ? "is-failed" : ""} ${className}`}
+        className={`copy-btn ${state === "copied" ? "is-copied" : ""} ${state === "failed" ? "is-failed" : ""} ${className}`}
         aria-label={
           state === "copied" ? "已复制" : state === "failed" ? "复制失败" : "复制到剪贴板"
         }
